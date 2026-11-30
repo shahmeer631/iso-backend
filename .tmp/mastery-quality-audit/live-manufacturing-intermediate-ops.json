@@ -1,0 +1,129 @@
+{
+  "id": "live-manufacturing-intermediate-ops",
+  "guestId": "quality-audit-live-manufacturing-intermediate-ops-652ab7f2-6d00-47da-82e3-71a6b295571d",
+  "industry": "Manufacturing",
+  "management_level": "Intermediate",
+  "department": "Operations",
+  "promptVersion": "knowledge-exam-v8-shuffle-audit-balance",
+  "served_from": "live_generate",
+  "sourceDocuments": [
+    "ISO 9000:2026 Quality management — Fundamentals and vocabulary",
+    "ISO 7101:2023 Healthcare organization management — Management systems for quality in healthcare organizations — Requirements",
+    "ISO 9001:2026 Quality management systems — Requirements",
+    "ISO 10993-1:2025 Biological evaluation of medical devices Part 1: Requirements and general principles for the evaluation of biological safety within a risk management process",
+    "ISO 9004:2018 Quality management Quality of an organization – Guidance to achieve sustained success"
+  ],
+  "questionCount": 8,
+  "domainCounts": {
+    "performance": 1,
+    "decision_making": 4,
+    "risk": 1,
+    "operations": 1,
+    "improvement": 1
+  },
+  "answerLetters": {
+    "A": 4,
+    "C": 3,
+    "D": 1
+  },
+  "auditCount": 0,
+  "auditPct": 0,
+  "editions": [
+    "ISO 13485:2016",
+    "ISO 15189:2022",
+    "ISO 14001:2026",
+    "ISO 45001",
+    "ISO 9001",
+    "ISO 37301"
+  ],
+  "questions": [
+    {
+      "question": "A manufacturer is implementing ISO 13485:2016 clause 7.3.7 after design verification identified a connector failure. The revised design passes testing, but the organization has not documented whether the change affects regulatory submissions, labeling, or previously released devices. What should the competent professional require?",
+      "standard": "ISO 13485:2016",
+      "version": "",
+      "clause": "7.3",
+      "competency_domain_ai": "performance",
+      "competency_domain_resolved": "performance",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A laboratory accredited to ISO 15189:2022 clause 7.2 receives a patient sample with an incomplete request form, but the requested test is clinically urgent. The laboratory can identify the patient and specimen, yet the clinician has not supplied the clinical indication. What is the most appropriate action?",
+      "standard": "ISO 15189:2022",
+      "version": "",
+      "clause": "7.2",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A company identifies solvent emissions as significant under ISO 14001:2026 clause 6.1.2. Production proposes replacing the solvent, but procurement has not assessed supplier changes, maintenance implications, waste impacts, or emergency-response consequences. What should the environmental manager do before approving the objective?",
+      "standard": "ISO 14001:2026",
+      "version": "",
+      "clause": "6.1",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "An organization claims conformity with ISO 45001:2018 clause 5.4 because its safety committee meets monthly. Interviews show that contractors and night-shift workers are not represented, and committee recommendations are not communicated back to affected workers. What is the most defensible conclusion?",
+      "standard": "ISO 45001",
+      "version": "",
+      "clause": "5.4",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A company applying ISO 9001:2026 clause 8.4 outsources final inspection to a specialist laboratory. The purchasing team approves the laboratory based only on its low price, while quality assumes the laboratory's accreditation guarantees correct results for this product. What should the organization establish?",
+      "standard": "ISO 9001",
+      "version": "",
+      "clause": "8.4",
+      "competency_domain_ai": "operations",
+      "competency_domain_resolved": "operations",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A compliance manager establishes a register under ISO 37301:2021 clause 6.1. The register lists environmental permits and labor laws but omits contractual obligations, internal codes, licensing conditions, and voluntary commitments publicly claimed by the organization. What improvement is necessary?",
+      "standard": "ISO 37301",
+      "version": "",
+      "clause": "6.1",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A laboratory using ISO 15189:2022 clause 7.3 discovers that a reagent lot produced acceptable internal-control results but generated a cluster of clinically implausible patient values. The laboratory has already released some reports. What is the competent response?",
+      "standard": "ISO 15189:2022",
+      "version": "",
+      "clause": "7.3",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "D",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "A compliance function under ISO 37301:2021 clause 9.1 receives three hotline allegations involving the same regional director. The compliance manager sends each allegation to the director for initial fact checking because the director controls the relevant records. What should be changed?",
+      "standard": "ISO 37301",
+      "version": "",
+      "clause": "9.1",
+      "competency_domain_ai": "improvement",
+      "competency_domain_resolved": "improvement",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    }
+  ]
+}

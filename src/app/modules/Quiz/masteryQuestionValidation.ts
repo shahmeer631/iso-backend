@@ -9,6 +9,13 @@ import {
   MasteryKnowledgeCategory,
   normalizeKnowledgeCategory,
 } from "./masteryKnowledgeCategories";
+import {
+  looksLikeAuditDomainQuestion,
+  MASTERY_MAX_AUDIT_RATIO,
+  MASTERY_MIN_AUDIT_RATIO,
+  normalizeCompetencyDomain,
+  resolveCompetencyDomain,
+} from "./masteryCompetencyDomains";
 
 export type RawMasteryQuestion = {
   id?: string;
@@ -29,6 +36,7 @@ export type RawMasteryQuestion = {
   knowledge_category?: string;
   primary_knowledge_category?: string;
   secondary_knowledge_categories?: string[];
+  competency_domain?: string;
   iso_standard_category?: string;
   question_type?: string;
   source_document?: string;
@@ -50,6 +58,7 @@ export type ValidatedMasteryQuestion = {
   knowledge_category: string;
   primary_knowledge_category: string;
   secondary_knowledge_categories: string[];
+  competency_domain: string;
   iso_standard_category: string;
   question_type: string;
   source_document: string;
@@ -551,6 +560,13 @@ export const validateMasteryQuestion = (
     ...options.map((o) => wordCount(o.text)),
   );
 
+  const competencyDomain = resolveCompetencyDomain({
+    question,
+    explanation,
+    options,
+    aiDomain: raw?.competency_domain,
+  });
+
   const qualityScore = computeQuestionQualityScore({
     hasStandard,
     hasClause,
@@ -565,6 +581,19 @@ export const validateMasteryQuestion = (
     stemWordCount,
     maxOptionWordCount,
   });
+
+  // Soft boost underrepresented domains so publish sets do not collapse to
+  // context/risk-only exams when quality is otherwise equal.
+  const underrepresentedBoost =
+    competencyDomain === "performance" ||
+    competencyDomain === "planning" ||
+    competencyDomain === "improvement"
+      ? 3
+      : 0;
+  const rankedQualityScore = Math.min(
+    100,
+    qualityScore + underrepresentedBoost,
+  );
 
   // Quality score is a gate, not the sole difficulty proof — also reject guessable stems above.
   if (qualityScore < 55) {
@@ -595,12 +624,13 @@ export const validateMasteryQuestion = (
       knowledge_category: primaryCategory,
       primary_knowledge_category: primaryCategory,
       secondary_knowledge_categories: secondaryCategories,
+      competency_domain: competencyDomain,
       iso_standard_category: String(raw?.iso_standard_category || "").trim(),
       question_type:
         String(raw?.question_type || "knowledge").trim() || "knowledge",
       source_document: String(raw?.source_document || "").trim(),
       difficulty: String(raw?.difficulty || "expert").trim() || "expert",
-      qualityScore,
+      qualityScore: rankedQualityScore,
       validationStatus: "accepted",
     },
   };
@@ -659,21 +689,26 @@ export const extractIsoNumberFromQuestion = (q: {
 
 /**
  * Build a publish set that prefers direct knowledge stems, caps situational
- * vignettes, diversifies knowledge categories, and spreads across distinct
- * ISO standard numbers inside the library category families.
+ * vignettes, caps audit-domain items, diversifies knowledge categories, and
+ * spreads across distinct ISO standard numbers inside the library category families.
  */
 export const selectKnowledgePublishSet = <
   T extends {
     question: string;
+    options?:
+      | Array<{ label?: string; text?: string } | string>
+      | Record<string, string>;
     standard?: string;
     version?: string;
     primary_knowledge_category?: string;
     knowledge_category?: string;
+    competency_domain?: string;
     qualityScore?: number;
   },
 >(
   pool: T[],
   requested: number,
+  options?: { maxAuditRatio?: number; minAuditRatio?: number },
 ): T[] => {
   const target = Math.max(1, Math.floor(requested || 1));
   if (!pool.length) return [];
@@ -685,10 +720,32 @@ export const selectKnowledgePublishSet = <
   // Cap any single ISO number so flagships (15189/9001/27001) cannot dominate
   // ~1/6 of the exam max per ISO → forces Must Know + Good to Know breadth
   const maxPerIso = Math.max(2, Math.ceil(target / 6));
-
-  const scored = [...pool].sort(
-    (a, b) => (b.qualityScore || 0) - (a.qualityScore || 0),
+  const auditRatio =
+    typeof options?.maxAuditRatio === "number"
+      ? Math.min(1, Math.max(0, options.maxAuditRatio))
+      : MASTERY_MAX_AUDIT_RATIO;
+  const minAuditRatio =
+    typeof options?.minAuditRatio === "number"
+      ? Math.min(auditRatio, Math.max(0, options.minAuditRatio))
+      : Math.min(auditRatio, MASTERY_MIN_AUDIT_RATIO);
+  const maxAudit = Math.max(0, Math.floor(target * auditRatio));
+  // ceil so small exams (e.g. 12-Q) still target ~10% rather than flooring to 0–1
+  const minAudit = Math.min(
+    maxAudit,
+    Math.max(0, Math.ceil(target * minAuditRatio)),
   );
+
+  const isAuditQ = (q: T) => {
+    const domain = normalizeCompetencyDomain(q.competency_domain);
+    if (domain === "auditing") return true;
+    return looksLikeAuditDomainQuestion(q.question, q.options);
+  };
+
+  const scored = [...pool].sort((a, b) => {
+    const byScore = (b.qualityScore || 0) - (a.qualityScore || 0);
+    if (byScore !== 0) return byScore;
+    return 0;
+  });
 
   const direct = scored.filter((q) => !looksLikeSituationalVignette(q.question));
   const situational = scored.filter((q) =>
@@ -698,12 +755,18 @@ export const selectKnowledgePublishSet = <
   const selected: T[] = [];
   const usedCategories = new Set<string>();
   const isoCounts = new Map<string, number>();
+  let auditCount = 0;
 
   const categoryOf = (q: T) =>
     String(q.primary_knowledge_category || q.knowledge_category || "").trim();
   const isoOf = (q: T) => extractIsoNumberFromQuestion(q) || "";
 
-  const canTake = (q: T, allowSituational: boolean, enforceIsoCap: boolean) => {
+  const canTake = (
+    q: T,
+    allowSituational: boolean,
+    enforceIsoCap: boolean,
+    enforceAuditCap: boolean,
+  ) => {
     if (selected.includes(q)) return false;
     const isSit = looksLikeSituationalVignette(q.question);
     if (isSit && !allowSituational) return false;
@@ -718,6 +781,9 @@ export const selectKnowledgePublishSet = <
     if (enforceIsoCap && iso && (isoCounts.get(iso) || 0) >= maxPerIso) {
       return false;
     }
+    if (enforceAuditCap && isAuditQ(q) && auditCount >= maxAudit) {
+      return false;
+    }
     return true;
   };
 
@@ -727,6 +793,7 @@ export const selectKnowledgePublishSet = <
     if (cat) usedCategories.add(cat);
     const iso = isoOf(q);
     if (iso) isoCounts.set(iso, (isoCounts.get(iso) || 0) + 1);
+    if (isAuditQ(q)) auditCount += 1;
   };
 
   const tryPick = (
@@ -734,10 +801,11 @@ export const selectKnowledgePublishSet = <
     allowSituational: boolean,
     preferUnseenKnowledgeCat: boolean,
     preferUnseenIso: boolean,
+    enforceAuditCap = true,
   ) => {
     for (const q of candidates) {
       if (selected.length >= target) break;
-      if (!canTake(q, allowSituational, true)) continue;
+      if (!canTake(q, allowSituational, true, enforceAuditCap)) continue;
       const cat = categoryOf(q);
       if (
         preferUnseenKnowledgeCat &&
@@ -757,7 +825,7 @@ export const selectKnowledgePublishSet = <
         // Defer repeats of the same ISO number while other standards remain
         const hasUnseenIso = candidates.some((c) => {
           if (selected.includes(c)) return false;
-          if (!canTake(c, allowSituational, true)) return false;
+          if (!canTake(c, allowSituational, true, enforceAuditCap)) return false;
           const cIso = isoOf(c);
           return Boolean(cIso && (isoCounts.get(cIso) || 0) === 0);
         });
@@ -768,35 +836,68 @@ export const selectKnowledgePublishSet = <
   };
 
   // Pass 1: unique knowledge cats + unique ISO numbers from direct stems
-  tryPick(direct, false, true, true);
+  tryPick(direct, false, true, true, true);
   // Pass 2: remaining direct, still prefer unseen ISO numbers
-  tryPick(direct, false, false, true);
+  tryPick(direct, false, false, true, true);
   // Pass 3: remaining direct (allow ISO repeats within cap)
   for (const q of direct) {
     if (selected.length >= target) break;
-    if (canTake(q, false, true)) take(q);
+    if (canTake(q, false, true, true)) take(q);
   }
   // Pass 4: limited situational fill (prefer unseen ISO)
-  tryPick(situational, true, false, true);
+  tryPick(situational, true, false, true, true);
   for (const q of situational) {
     if (selected.length >= target) break;
-    if (!canTake(q, true, true)) continue;
+    if (!canTake(q, true, true, true)) continue;
     take(q);
   }
 
-  // Pass 5: if still short, prefer remaining direct (lift ISO cap softly)
+  // Pass 5: if still short, prefer remaining direct (lift ISO cap softly; keep audit cap)
   if (selected.length < target) {
     for (const q of direct) {
       if (selected.length >= target) break;
-      if (canTake(q, false, false)) take(q);
+      if (canTake(q, false, false, true)) take(q);
     }
   }
-  // Pass 6 (last resort): lift situational soft-cap so exams can start
+  // Pass 6: lift situational soft-cap so exams can start (keep audit cap)
   if (selected.length < target) {
     for (const q of situational) {
       if (selected.length >= target) break;
+      if (canTake(q, true, false, true)) take(q);
+    }
+  }
+  // Pass 7 (last resort): lift audit cap only if still short — startability over purity
+  if (selected.length < target) {
+    for (const q of scored) {
+      if (selected.length >= target) break;
       if (!selected.includes(q)) take(q);
     }
+  }
+
+  // Soft minimum audit share: if pool has unused audit items and we are below
+  // minAudit, swap out lowest-scoring non-audit selections (never invent items).
+  if (minAudit > 0 && auditCount < minAudit) {
+    const unusedAudit = scored.filter(
+      (q) => isAuditQ(q) && !selected.includes(q),
+    );
+    const swappable = [...selected]
+      .map((q, idx) => ({ q, idx }))
+      .filter(({ q }) => !isAuditQ(q))
+      .sort(
+        (a, b) => (a.q.qualityScore || 0) - (b.q.qualityScore || 0),
+      );
+
+    let ai = 0;
+    while (auditCount < minAudit && ai < unusedAudit.length && swappable.length) {
+      const incoming = unusedAudit[ai++];
+      if (auditCount >= maxAudit) break;
+      const victim = swappable.shift();
+      if (!victim) break;
+      selected[victim.idx] = incoming;
+      auditCount += 1;
+    }
+    // Rebuild auditCount precisely after swaps
+    auditCount = selected.filter((q) => isAuditQ(q)).length;
   }
 
   return selected.slice(0, target);

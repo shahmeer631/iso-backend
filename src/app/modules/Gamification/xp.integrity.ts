@@ -21,6 +21,8 @@ export type TrustedExamQuestion = {
   knowledge_category?: string;
   primary_knowledge_category?: string;
   secondary_knowledge_categories?: string[];
+  /** Professional competency domain (implementation, risk, auditing, …). */
+  competency_domain?: string;
   iso_standard_category?: string;
   question_type?: string;
   source_document?: string;

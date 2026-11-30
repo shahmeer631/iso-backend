@@ -12,6 +12,19 @@ import {
   MASTERY_PROMPT_VERSION,
 } from "./masteryCampaign";
 import {
+  looksLikeAuditDomainQuestion,
+  normalizeCompetencyDomain,
+  MASTERY_COMPETENCY_DOMAINS,
+  MASTERY_MAX_AUDIT_RATIO,
+  MASTERY_MIN_AUDIT_RATIO,
+  isAuditorFocusedProfile,
+  inferCompetencyDomainFromContent,
+} from "./masteryCompetencyDomains";
+import {
+  shuffleMasteryQuestionOptions,
+} from "./masteryOptionShuffle";
+import { scoreAgainstTrustedExam } from "../Gamification/xp.integrity";
+import {
   looksLikeLengthyScenarioStem,
   looksLikeSituationalVignette,
   looksLikeGenericCommonSenseStem,
@@ -25,9 +38,63 @@ assert.equal(normalizeKnowledgeCategory("Structural"), "structural");
 assert.equal(normalizeKnowledgeCategory("a priori"), "a_priori");
 assert.equal(normalizeKnowledgeCategory("not-a-real-cat"), "");
 
+assert.ok(MASTERY_COMPETENCY_DOMAINS.includes("auditing"));
+assert.equal(normalizeCompetencyDomain("Risk Management"), "risk");
+assert.equal(normalizeCompetencyDomain("audit"), "auditing");
+assert.equal(isAuditorFocusedProfile("Senior", "Internal Audit"), true);
+assert.equal(isAuditorFocusedProfile("Senior", "Operations"), false);
+assert.ok(MASTERY_MAX_AUDIT_RATIO <= 0.35 && MASTERY_MAX_AUDIT_RATIO >= 0.1);
+assert.ok(MASTERY_MIN_AUDIT_RATIO <= MASTERY_MAX_AUDIT_RATIO);
+assert.ok(MASTERY_MIN_AUDIT_RATIO >= 0.05);
+
+assert.equal(
+  inferCompetencyDomainFromContent(
+    "Under ISO 9001:2015 clause 4.1, which approach best establishes relevant internal and external issues affecting intended QMS outcomes?",
+    "Clause 4.1 requires determining internal and external issues.",
+    undefined,
+    "risk", // mismatched AI label — content is context
+  ),
+  "context",
+);
+assert.equal(
+  inferCompetencyDomainFromContent(
+    "Under ISO 9001:2015 clause 9.3, which management review input is required regarding process performance?",
+    "Management review evaluates performance and effectiveness.",
+    undefined,
+    "leadership",
+  ),
+  "performance",
+);
+
+assert.equal(
+  looksLikeAuditDomainQuestion(
+    "Under ISO 22301:2019 clause 4.1, an organization identifies cyberattack, pandemic, and supplier insolvency as external issues but records no internal issues. Which audit conclusion is most appropriate?",
+    [
+      { label: "A", text: "Conformity, because internal issues are addressed implicitly" },
+      { label: "B", text: "Minor nonconformity, because internal and external issues must both be determined" },
+      { label: "C", text: "Major nonconformity, because missing internal issues invalidates the BCMS" },
+      { label: "D", text: "Opportunity for improvement, because clause 4.1 requires only consideration" },
+    ],
+  ),
+  true,
+);
+assert.equal(
+  looksLikeAuditDomainQuestion(
+    "Under ISO 22301:2019 clause 4.1, which statement correctly describes determining internal and external issues?",
+    [
+      { label: "A", text: "Only external issues must be determined" },
+      { label: "B", text: "Relevant internal and external issues must both be determined" },
+      { label: "C", text: "Issues are optional if risks are assessed elsewhere" },
+      { label: "D", text: "Only interested-party needs replace context analysis" },
+    ],
+  ),
+  false,
+);
+
 const campaign = getActiveMasteryCampaign();
 assert.equal(campaign.mode, "knowledge_based");
 assert.equal(campaign.promptVersion, MASTERY_PROMPT_VERSION);
+assert.equal(campaign.promptVersion, "knowledge-exam-v8-shuffle-audit-balance");
 assert.equal(campaign.previousStatus, "closed");
 
 assert.equal(
@@ -199,5 +266,112 @@ assert.ok(
   publish.some((q) => q.primary_knowledge_category === "explicit"),
   "expected category diversity to include explicit",
 );
+
+// Audit-domain publish cap: enough non-audit alternatives → ≤20% of target
+const auditHeavyPool = Array.from({ length: 20 }, (_, i) => {
+  const isAudit = i < 12;
+  return {
+    id: `a${i}`,
+    question: isAudit
+      ? `Under ISO 9001:2015 clause 4.${(i % 5) + 1}, which audit conclusion is most appropriate when evidence is incomplete?`
+      : `Under ISO 9001:2015 clause 7.${(i % 5) + 1}, which statement correctly reflects the competence requirement?`,
+    options: isAudit
+      ? [
+          { label: "A", text: "Conformity because documentation exists" },
+          { label: "B", text: "Minor nonconformity for incomplete evidence" },
+          { label: "C", text: "Major nonconformity invalidating the QMS" },
+          { label: "D", text: "Opportunity for improvement only" },
+        ]
+      : [
+          { label: "A", text: "Competence is optional for contractors" },
+          { label: "B", text: "Persons doing work under control must be competent" },
+          { label: "C", text: "Only managers require documented competence" },
+          { label: "D", text: "Training records replace competence requirements" },
+        ],
+    primary_knowledge_category: isAudit ? "conditional" : "procedural",
+    competency_domain: isAudit ? "auditing" : "implementation",
+    qualityScore: isAudit ? 95 - i : 88 - (i - 12),
+  };
+});
+const auditCapped = selectKnowledgePublishSet(auditHeavyPool as any, 10, {
+  maxAuditRatio: 0.2,
+});
+assert.equal(auditCapped.length, 10);
+const auditSelected = auditCapped.filter((q) =>
+  looksLikeAuditDomainQuestion(q.question, (q as any).options),
+).length;
+assert.ok(
+  auditSelected <= 2,
+  `audit cap exceeded: ${auditSelected}/10 (expected ≤2)`,
+);
+assert.ok(
+  auditCapped.filter((q) => (q as any).competency_domain === "implementation")
+    .length >= 8,
+  "expected non-audit implementation items to dominate the publish set",
+);
+
+// Soft min-audit: when pool has audit items, include at least floor(10*0.1)=1
+const minAuditSet = selectKnowledgePublishSet(auditHeavyPool as any, 10, {
+  maxAuditRatio: 0.2,
+  minAuditRatio: 0.1,
+});
+const minAuditCount = minAuditSet.filter((q) =>
+  looksLikeAuditDomainQuestion(q.question, (q as any).options),
+).length;
+assert.ok(
+  minAuditCount >= 1 && minAuditCount <= 2,
+  `expected audit share 1–2, got ${minAuditCount}`,
+);
+
+// Shuffle + score integrity: start from each letter, shuffle, score still works
+const letterSeeds = [0.11, 0.33, 0.55, 0.77];
+for (let li = 0; li < 4; li++) {
+  const letter = String.fromCharCode(65 + li) as "A" | "B" | "C" | "D";
+  const correctText = "Persons doing work under control must be competent";
+  const distractors = [
+    "Competence is optional for contractors",
+    "Only managers require documented competence",
+    "Training records replace competence requirements",
+  ];
+  const arranged = [...distractors];
+  arranged.splice(li, 0, correctText);
+  let ri = 0;
+  const seed = letterSeeds[li];
+  const q = shuffleMasteryQuestionOptions(
+    {
+      id: `shuf-${letter}`,
+      question:
+        "Under ISO 9001:2015 clause 7.2, which statement correctly reflects competence?",
+      options: arranged.map((text, i) => ({
+        label: String.fromCharCode(65 + i),
+        text,
+      })),
+      answer: letter,
+      explanation: `Option ${letter} reflects clause 7.2.`,
+    },
+    () => {
+      ri += 1;
+      return (seed * ri) % 1;
+    },
+  );
+  assert.equal(
+    q.options.find((o) => o.label === q.answer)?.text,
+    correctText,
+  );
+  assert.ok(["A", "B", "C", "D"].includes(q.answer));
+  const scored = scoreAgainstTrustedExam(
+    [
+      {
+        id: q.id,
+        question: q.question,
+        options: q.options,
+        answer: q.answer,
+      },
+    ],
+    [{ questionId: q.id, selected_answer: q.answer }],
+  );
+  assert.equal(scored.rightAns, 1);
+  assert.equal(scored.score, 100);
+}
 
 console.log("masteryKnowledgeExam.test.ts: OK");

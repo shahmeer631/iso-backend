@@ -34,27 +34,27 @@ export const MASTERY_KNOWLEDGE_CATEGORY_GUIDANCE: Record<
   explicit:
     "Directly documented ISO requirements, terminology, definitions, clause references, and standard-specific information.",
   tacit:
-    "Professional understanding developed through ISO implementation, auditing, and management-system practice — not generic 'what would an expert do' advice.",
+    "Professional understanding developed through ISO implementation and management-system practice — not generic 'what would an expert do' advice, and not auditor-only judgment.",
   implicit:
     "Knowledge inferred from relationships and practical implications of ISO requirements without treating inference as a mandatory shall-requirement.",
   declarative:
     "Facts, terminology, requirements, definitions, and clause content — what the candidate knows about the standard.",
   procedural:
-    "How specific ISO requirements are implemented, followed, evaluated, and maintained.",
+    "How specific ISO requirements are implemented, followed, evaluated, and maintained in operations.",
   conceptual:
     "Underlying concepts, principles, structure, and relationships within ISO management systems.",
   metacognitive:
-    "Recognizing knowledge limits, evaluating interpretations, identifying uncertainty, and distinguishing verified compliance evidence from assumptions.",
+    "Recognizing knowledge limits, evaluating interpretations, identifying uncertainty, and distinguishing verified evidence from assumptions.",
   a_priori:
     "Established logical/conceptual principles understood independently of direct observation — do NOT falsely attribute philosophical universals as ISO shalls.",
   a_posteriori:
-    "Knowledge from observations, evidence, audit findings, measurement results, and practical experience.",
+    "Knowledge from observations, measurement results, operational evidence, and practical experience (not limited to audit findings).",
   empirical:
     "Observable, verifiable evidence, measurement, monitoring, and documented results.",
   experiential:
-    "Knowledge from practical involvement in implementing, auditing, and improving management systems.",
+    "Knowledge from practical involvement in implementing and improving management systems.",
   situational:
-    "Recognizing which ISO requirements/principles apply under particular organizational conditions — use short technical situations, not lengthy obvious scenarios.",
+    "Recognizing which ISO requirements/principles apply under particular organizational conditions — use short technical situations focused on implementation decisions, not lengthy obvious scenarios or NC grading.",
   conditional:
     "When, why, and under what circumstances particular requirements, methods, controls, and approaches apply.",
   structural:

@@ -1,0 +1,575 @@
+{
+  "id": "it-manager-infosec",
+  "industry": "Information Technology",
+  "management_level": "Manager",
+  "department": "Information Security",
+  "rawCount": 13,
+  "acceptedCount": 12,
+  "rejectedCount": 1,
+  "rejectedReasons": [
+    {
+      "index": 6,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    }
+  ],
+  "reviewedCount": 12,
+  "domainCounts": {
+    "risk": 3,
+    "leadership": 2,
+    "decision_making": 1,
+    "documentation": 5,
+    "auditing": 1
+  },
+  "answerLetters": {
+    "C": 5,
+    "D": 3,
+    "A": 2,
+    "B": 2
+  },
+  "auditCount": 1,
+  "auditPct": 8.3,
+  "obviousOptionIssues": 2,
+  "questions": [
+    {
+      "profileId": "it-manager-infosec",
+      "question": "Under ISO/IEC 27001:2022, clause 4.1, an organization identifies cloud-service outages, new privacy legislation, skills shortages, and an aging network. Which approach best satisfies the requirement?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "4.1",
+      "competency_domain": "risk",
+      "inferred_domain": "risk",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Record only issues that directly create information-security risks and review them during risk assessment."
+        },
+        {
+          "label": "B",
+          "text": "Delegate context analysis to the risk owner and approve it once during initial ISMS implementation."
+        },
+        {
+          "label": "C",
+          "text": "Determine relevant internal and external issues, monitor their effect on the ISMS, and retain the analysis as appropriate."
+        },
+        {
+          "label": "D",
+          "text": "Document every political, economic, social, and technological issue using a mandatory PESTLE format."
+        }
+      ],
+      "explanation": "ISO/IEC 27001:2022 clause 4.1 requires the organization to determine external and internal issues relevant to its purpose and affecting its ability to achieve the intended outcomes of the ISMS. Option C correctly captures relevance, internal and external sources, continuing awareness, and proportionate documented evidence. A narrows context to risks only. C imposes an unrequired analysis method. D incorrectly treats context as a one-time delegated exercise.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          15,
+          18,
+          13
+        ],
+        "max": 18,
+        "min": 13,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "A fintech organization defines its ISMS scope as the security team, although customer onboarding, software development, and outsourced hosting determine how customer data is processed. Under ISO/IEC 27001:2022 clause 4.3, what should management do?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "4.3",
+      "competency_domain": "risk",
+      "inferred_domain": "risk",
+      "primary_knowledge_category": "a_priori",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Expand the scope to include every activity and supplier connected to the organization."
+        },
+        {
+          "label": "B",
+          "text": "Retain the narrow scope because only the security team owns information-security controls."
+        },
+        {
+          "label": "C",
+          "text": "Include only processes covered by the selected Statement of Applicability controls."
+        },
+        {
+          "label": "D",
+          "text": "Define organizational and technological boundaries using relevant internal and external issues and interfaces."
+        }
+      ],
+      "explanation": "Clause 4.3 requires the organization to determine the boundaries and applicability of the ISMS, considering external and internal issues, interested-party requirements, and interfaces and dependencies between activities performed by the organization and others. C reflects that integrated determination. A ignores dependent processes. B is over-compliance because not every connected activity must be included. D reverses the logic: scope helps establish applicability, not the other way around.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          12,
+          11,
+          13
+        ],
+        "max": 13,
+        "min": 11,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "Under ISO/IEC 27001:2022 clause 5.1, the executive committee approves an information-security policy but provides no resources, assigns no accountability, and reviews no ISMS results. What is the most appropriate implementation response?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "5.1",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "implicit",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Require top management to demonstrate leadership through resources, integration, accountability, and effectiveness oversight."
+        },
+        {
+          "label": "B",
+          "text": "Treat policy approval as sufficient because operational managers own implementation."
+        },
+        {
+          "label": "C",
+          "text": "Measure leadership only through annual policy approval and employee awareness results."
+        },
+        {
+          "label": "D",
+          "text": "Transfer all leadership duties to the information-security manager through a formal appointment."
+        }
+      ],
+      "explanation": "Clause 5.1 requires top management to demonstrate leadership and commitment by ensuring policy and objectives align with strategy, integrating ISMS requirements into processes, providing resources, communicating importance, ensuring intended outcomes, directing and supporting personnel, and promoting continual improvement. B captures the substance. A, C, and D reduce leadership to approval or delegation and omit accountability and effectiveness.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          10,
+          11,
+          12
+        ],
+        "max": 13,
+        "min": 10,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "A company’s risk methodology rates likelihood and impact but does not define risk acceptance criteria or identify risk owners. For ISO/IEC 27001:2022 clause 6.1.2, what should be added?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "6.1",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "declarative",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "A requirement that every identified risk receive a preventive control before acceptance is considered."
+        },
+        {
+          "label": "B",
+          "text": "Risk criteria, including acceptance criteria, plus a repeatable assessment method and accountable risk ownership."
+        },
+        {
+          "label": "C",
+          "text": "A qualitative matrix limited to risks already linked to Annex A controls."
+        },
+        {
+          "label": "D",
+          "text": "A single corporate risk score that automatically determines treatment for every asset."
+        }
+      ],
+      "explanation": "Clause 6.1.2 requires a defined and maintained information-security risk-assessment process that establishes and maintains risk criteria, including risk acceptance criteria; ensures consistent, valid, and comparable results; identifies risks; analyzes consequences and likelihood; and evaluates risks against criteria. B is the complete interpretation. A is unnecessarily rigid. C excludes legitimate acceptance. D improperly limits assessment to Annex A controls.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          14,
+          12,
+          12
+        ],
+        "max": 14,
+        "min": 12,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "During implementation of ISO/IEC 27001:2022 clause 6.1.3, a business unit selects encryption, supplier reviews, and backup controls but cannot show which treatment decisions address specific risks or who approved residual risk. What is the best next step?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "6.1",
+      "competency_domain": "risk",
+      "inferred_domain": "risk",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Map treatment decisions to assessed risks, define necessary controls, justify inclusions and exclusions, and obtain risk-owner approval."
+        },
+        {
+          "label": "B",
+          "text": "Add every Annex A control to the Statement of Applicability to ensure completeness."
+        },
+        {
+          "label": "C",
+          "text": "Approve the controls operationally first and document residual-risk acceptance during the next management review."
+        },
+        {
+          "label": "D",
+          "text": "Replace the risk treatment plan with the Statement of Applicability because both documents serve the same purpose."
+        }
+      ],
+      "explanation": "Clause 6.1.3 requires the organization to formulate and maintain a risk treatment process, determine necessary controls, compare them with Annex A, produce a Statement of Applicability with inclusion, implementation status, and justification for exclusions, formulate a treatment plan, and obtain risk owners’ approval of the plan and acceptance of residual risks. B integrates these elements. A is over-compliance and defeats risk-based selection. C confuses related but distinct outputs. D delays required approval.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          17,
+          13,
+          14,
+          17
+        ],
+        "max": 17,
+        "min": 13,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "An organization’s information-security objectives under ISO/IEC 27001:2022 clause 6.2 state “improve security” and “reduce incidents,” but include no measures, owners, deadlines, or action plans. What revision is most appropriate?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "6.2",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Replace objectives with the Annex A control list and track implementation status."
+        },
+        {
+          "label": "B",
+          "text": "Keep the objectives broad and assess their achievement through the annual management review."
+        },
+        {
+          "label": "C",
+          "text": "Convert each objective into a measurable target with responsibilities, resources, timing, evaluation, and planned actions."
+        },
+        {
+          "label": "D",
+          "text": "Set identical numerical targets for all departments to improve comparability."
+        }
+      ],
+      "explanation": "Clause 6.2 requires information-security objectives at relevant functions and levels, consistent with policy, measurable where practicable, considering applicable requirements and risk-assessment results, communicated, updated as appropriate, and available as documented information. The organization must also determine what will be done, resources, responsibility, timing, and evaluation. A addresses these planning elements. B is too vague; C substitutes controls for objectives; D ignores differing risks and responsibilities.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          13,
+          15,
+          10
+        ],
+        "max": 15,
+        "min": 10,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "A department stores obsolete access procedures on a shared drive while staff use an uncontrolled local copy. For ISO/IEC 27001:2022 clause 7.5, what control is most appropriate?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "7.5",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "Retain all versions indefinitely so users can choose the procedure relevant to their task."
+        },
+        {
+          "label": "B",
+          "text": "Control identification, review, approval, access, distribution, change, retention, and disposition of documented information."
+        },
+        {
+          "label": "C",
+          "text": "Convert every procedure into a signed paper record to prevent unauthorized modification."
+        },
+        {
+          "label": "D",
+          "text": "Delete superseded versions immediately after approval of a replacement."
+        }
+      ],
+      "explanation": "Clause 7.5 requires documented information needed by the standard and determined by the organization to be controlled so it is available and suitable where needed and adequately protected. Controls include distribution, access, retrieval, use, storage, preservation, change control, retention, and disposition, with appropriate identification and review/approval. B is proportionate and complete. A creates confusion; C imposes an unnecessary medium; D may destroy evidence needed for retention or traceability.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          13,
+          12,
+          9
+        ],
+        "max": 14,
+        "min": 9,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "Under ISO/IEC 27001:2022 clause 8.1, a service desk allows emergency administrator access without recording the request, approval, duration, or subsequent review. Which implementation is most defensible?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "8.1",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Prohibit emergency access because planned procedures must cover all operational conditions."
+        },
+        {
+          "label": "B",
+          "text": "Permit emergency access whenever the technician considers it necessary, provided incidents are resolved quickly."
+        },
+        {
+          "label": "C",
+          "text": "Define and operate criteria, approvals, time limits, records, and post-event review within controlled operational processes."
+        },
+        {
+          "label": "D",
+          "text": "Allow the supplier to determine emergency access rules because it provides the service desk platform."
+        }
+      ],
+      "explanation": "Clause 8.1 requires the organization to plan, implement, and control processes needed to meet requirements and implement actions from clause 6, including establishing process criteria, implementing control according to those criteria, and keeping documented information to the extent necessary for confidence that processes occurred as planned. B provides controlled flexibility with evidence. A lacks governance; C is unrealistic over-compliance; D transfers responsibility without controlling the outsourced process.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          14,
+          15,
+          15
+        ],
+        "max": 15,
+        "min": 11,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "An organization measures phishing-test failure rates, unresolved vulnerabilities, supplier incidents, and recovery-test results under ISO/IEC 27001:2022 clause 9.1. Which additional design choice best supports useful evaluation?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "9.1",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "conditional",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Use financial results as the primary measure because security outcomes are difficult to quantify."
+        },
+        {
+          "label": "B",
+          "text": "Collect the largest possible dataset and allow each department to define its own interpretation."
+        },
+        {
+          "label": "C",
+          "text": "Report only indicators that show improvement so management receives an undistorted trend."
+        },
+        {
+          "label": "D",
+          "text": "Define what is monitored, methods, timing, responsible roles, analysis, evaluation, and retained evidence."
+        }
+      ],
+      "explanation": "Clause 9.1 requires the organization to evaluate information-security performance and the effectiveness of the ISMS. It must determine what needs monitoring and measurement, methods, timing, responsible roles, and when results are analyzed and evaluated; appropriate documented information must be retained as evidence. B captures the complete framework. A sacrifices comparability, C biases results, and D substitutes a single indirect measure.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          14,
+          12,
+          13
+        ],
+        "max": 14,
+        "min": 12,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "An internal audit program under ISO/IEC 27001:2022 clause 9.2 schedules every process annually, but auditors routinely assess activities they designed and findings are closed without verification. What correction is most appropriate?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "9.2",
+      "competency_domain": "auditing",
+      "inferred_domain": "auditing",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Keep the program unchanged because annual coverage demonstrates full conformity."
+        },
+        {
+          "label": "B",
+          "text": "Outsource all internal audits because independence cannot otherwise be achieved."
+        },
+        {
+          "label": "C",
+          "text": "Limit follow-up to major findings because minor findings do not affect ISMS effectiveness."
+        },
+        {
+          "label": "D",
+          "text": "Ensure audits consider importance and changes, use objective and impartial auditors, report results, and verify corrective actions."
+        }
+      ],
+      "explanation": "Clause 9.2 requires planned audit programs that consider process importance, organizational changes, and previous audit results; defined criteria and scope; objective and impartial auditors; reporting to relevant management; retention of evidence; and correction and corrective action without undue delay, including verification of action results and reporting. B is accurate. A ignores risk and impartiality. C is unnecessary. D omits required follow-up for applicable findings.",
+      "audit": true,
+      "option_quality": {
+        "lengths": [
+          10,
+          10,
+          13,
+          17
+        ],
+        "max": 17,
+        "min": 10,
+        "lengthSpread": 7,
+        "correctLongerThanOthers": true,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "At an ISO/IEC 27001:2022 clause 9.3 management review, leaders discuss the previous meeting’s actions and current incident counts but do not review changes in interested-party needs, risk trends, audit results, or improvement opportunities. What should the review produce?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "9.3",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "A renewed approval of the information-security policy without operational decisions."
+        },
+        {
+          "label": "B",
+          "text": "A technical report limited to control implementation and vulnerability statistics."
+        },
+        {
+          "label": "C",
+          "text": "Decisions on improvement opportunities and changes to the ISMS, supported by review of required inputs and retained evidence."
+        },
+        {
+          "label": "D",
+          "text": "A confirmation that the existing ISMS remains unchanged unless a serious incident occurred."
+        }
+      ],
+      "explanation": "Clause 9.3 requires top management to review the ISMS at planned intervals to ensure continuing suitability, adequacy, and effectiveness. Inputs include prior actions, changes in relevant issues, interested-party feedback, performance trends, audit results, objective fulfillment, risk status, and improvement opportunities. Outputs include decisions on improvement opportunities and needed changes, with documented evidence. B is correct; A, C, and D reduce the review to a narrow status update.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          10,
+          10,
+          18,
+          13
+        ],
+        "max": 18,
+        "min": 10,
+        "lengthSpread": 8,
+        "correctLongerThanOthers": true,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "it-manager-infosec",
+      "question": "After a recurring privileged-account incident, an organization resets passwords and closes the ticket under ISO/IEC 27001:2022 clause 10.1. Investigation shows unclear ownership and incomplete joiner-mover-leaver records. What response best meets the requirement?",
+      "standard": "ISO/IEC 27001:2022",
+      "clause": "10.1",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Apply disciplinary action to the administrators involved and treat the matter as closed."
+        },
+        {
+          "label": "B",
+          "text": "Record the incident as resolved because immediate containment removed the observed symptom."
+        },
+        {
+          "label": "C",
+          "text": "Evaluate the need for action, determine causes, implement corrective action, assess effectiveness, and retain evidence of results."
+        },
+        {
+          "label": "D",
+          "text": "Revise the risk register only, since corrective action applies to formal audit nonconformities."
+        }
+      ],
+      "explanation": "Clause 10.1 requires the organization to react to a nonconformity, control and correct it, deal with consequences, evaluate the need for action to eliminate causes, implement action, review effectiveness, make changes to the ISMS if necessary, and retain documented information as evidence. B reflects this full corrective-action cycle. A addresses only containment. C is not causal analysis. D incorrectly limits corrective action to audit findings.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          12,
+          17,
+          13
+        ],
+        "max": 17,
+        "min": 12,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    }
+  ]
+}

@@ -36,6 +36,16 @@ import {
   isSingleStandardExamTitle,
   pickMustKnowGoodToKnowCategories,
 } from "./masteryMustKnowGoodToKnow";
+import {
+  MASTERY_COMPETENCY_DOMAINS,
+  MASTERY_MAX_AUDIT_RATIO,
+  MASTERY_MIN_AUDIT_RATIO,
+  buildCompetencyDomainPromptBlock,
+  isAuditorFocusedProfile,
+  normalizeCompetencyDomain,
+  resolveCompetencyDomain,
+} from "./masteryCompetencyDomains";
+import { shuffleMasteryExamOptions } from "./masteryOptionShuffle";
 
 export { MASTERY_DEFAULT_DIFFICULTY, normalizeQuizDifficulty };
 export { getActiveMasteryCampaign, MASTERY_ACTIVE_CAMPAIGN_ID };
@@ -46,19 +56,30 @@ export { getActiveMasteryCampaign, MASTERY_ACTIVE_CAMPAIGN_ID };
  */
 const ROLE_FOCUS_BY_LEVEL: Record<string, string> = {
   Entry: [
-    "ROLE FOCUS — ENTRY (EXPERT knowledge exam): Precise clause knowledge, terminology, definitions,",
-    "requirements, distinctions between related clauses, and standard structure.",
-    "Do NOT make Entry easy — require exact knowledge of what the cited clause states and implies.",
+    "ROLE FOCUS — ENTRY: Emphasize fundamental standard concepts, basic terminology, core requirements,",
+    "straightforward practical application, and basic organizational responsibilities.",
+    "Use simple but meaningful workplace scenarios (process staff, document control, basic monitoring) —",
+    "NOT strategic top-management / board-level decision vignettes.",
+    "Still clause-grounded and professionally challenging — not beginner trivia.",
+    "Include a small share of straightforward internal-audit / evidence concepts when the standard supports them,",
+    "but do NOT default to NC-grading stems.",
+  ].join(" "),
+  Intermediate: [
+    "ROLE FOCUS — INTERMEDIATE: Applying requirements, process understanding, risk-based thinking,",
+    "and practical operational decisions. Mix knowledge probes with short applied scenarios.",
+    "Cover implementation, planning, operations, and performance — not primarily auditing conclusions.",
   ].join(" "),
   Senior: [
-    "ROLE FOCUS — SENIOR (EXPERT knowledge exam): Detailed interpretation, implementation methods,",
-    "procedural knowledge, evidence expectations, clause relationships, and evaluation of conformity.",
-    "Test how requirements are applied and verified — still clause-grounded, never generic best practice.",
+    "ROLE FOCUS — SENIOR: Strategic decisions, complex scenarios, organizational effectiveness,",
+    "integration across clauses, and advanced interpretation. Test how requirements are implemented,",
+    "governed, measured, and improved — still clause-grounded, never generic best practice.",
+    "Limit pure audit-conclusion items; prefer management, risk, performance, and improvement decisions.",
   ].join(" "),
   Manager: [
-    "ROLE FOCUS — MANAGER (EXPERT knowledge exam): Strategic understanding, governance, management-system",
-    "integration, accountability, structural relationships between clauses, and advanced interpretation.",
-    "Still require specific ISO knowledge — never soft leadership platitudes or common-sense management advice.",
+    "ROLE FOCUS — MANAGER: Organizational implementation, process coordination, risk-based decisions,",
+    "leadership accountability, management review, and system integration.",
+    "Still require specific ISO knowledge — never soft leadership platitudes or common-sense advice.",
+    "Do NOT fill the exam with auditor NC-classification stems.",
   ].join(" "),
 };
 
@@ -68,6 +89,13 @@ const resolveRoleFocus = (managementLevel: string): string => {
   const lower = key.toLowerCase();
   if (lower.includes("entry") || lower.includes("junior") || lower.includes("associate")) {
     return ROLE_FOCUS_BY_LEVEL.Entry;
+  }
+  if (
+    lower.includes("intermediate") ||
+    lower.includes("mid") ||
+    lower.includes("professional")
+  ) {
+    return ROLE_FOCUS_BY_LEVEL.Intermediate;
   }
   if (lower.includes("manager") || lower.includes("director") || lower.includes("executive")) {
     return ROLE_FOCUS_BY_LEVEL.Manager;
@@ -79,9 +107,11 @@ const resolveRoleFocus = (managementLevel: string): string => {
 };
 
 const EXPERT_DIFFICULTY_INSTRUCTIONS = [
-  "Generate EXTREMELY DIFFICULT, EXPERT-LEVEL ISO KNOWLEDGE examination questions grounded in the attached authorized ISO source documents AND the ISOBrain library category catalogs provided in context.",
-  "DEFAULT FORMAT (mandatory for ≥80% of items): direct knowledge probes — NOT workplace vignettes. Preferred stem form: \"Under ISO <number>:<year> clause <x.y[.z], …\" or \"According to ISO … clause …\".",
-  "Situational mini-cases (\"A university…\", \"An organization…\") are LIMITED to at most ~20% of the set, only for situational/conditional/experiential categories, and MUST still name the standard + clause in the stem.",
+  "Generate professionally challenging ISO COMPETENCY examination questions grounded in the attached authorized ISO source documents AND the ISOBrain library category catalogs provided in context.",
+  "PURPOSE: Assess comprehensive knowledge, understanding, and practical competency of the selected standards — NOT primarily auditing skill.",
+  "FORMAT MIX: Combine (1) direct knowledge/interpretative probes citing the standard + clause and (2) short applied professional scenarios (implementation, risk, operations, leadership, performance, improvement). Avoid long crisis vignettes.",
+  "Preferred knowledge stem form when not using a short scenario: \"Under ISO <number>:<year> clause <x.y[.z], …\" or \"According to ISO … clause …\".",
+  "Applied scenarios MUST still name the standard + clause and ask what a competent professional should do to meet the requirement — NOT \"which audit conclusion is most appropriate\" as the default pattern.",
   "DO NOT open with long crisis stories. Ban stems answerable by common sense, generic management knowledge, or elimination of obviously wrong options.",
   "Ban obvious definitions-for-beginners, benefits lists, acronym expansions, and textbook recall that does not require clause-level knowledge.",
   "CLAUSE SPECIFICITY (HARD mandatory): Every question MUST include structured fields standard, version, clause (and subclause when applicable). Inventing clause numbers is forbidden.",
@@ -94,20 +124,24 @@ const EXPERT_DIFFICULTY_INSTRUCTIONS = [
   "Each question MUST still cite one specific standard+clause for the correct answer, but the full exam must span multiple standards from the category catalogs.",
   "CLAUSE-IN-OPTIONS (HARD when testing clause identity): When the stem asks which clause / requirement applies, EVERY option MUST name a concrete clause id (e.g. \"ISO 45001:2018 clause 7.2 — Competence\" vs \"clause 7.3 — Awareness\"). Do not hide the clause number only in metadata while options stay generic management advice.",
   "LIBRARY-ONLY EDITIONS (HARD): Cite ONLY standards and edition years present in category_standard_catalog / attached PDFs. Never invent withdrawn years from AI training data (e.g. never ISO 14001:2015 when the library lists ISO 14001:2026).",
-  "QUIZ TITLE: Must describe an EXPERT multi-standard / Must-Know+Good-to-Know category-family examination for the learner context — never name only one or two ISO numbers as if the whole exam is only about those, and never label Beginner/Intermediate/easy.",
+  "QUIZ TITLE: Must describe a multi-standard / Must-Know+Good-to-Know category-family competency examination for the learner context — never name only one or two ISO numbers as if the whole exam is only about those, and never label Beginner/easy.",
   "iso_standard_category (HARD mandatory): set to the library/family category name of the cited standard (e.g. Occupational Health & Safety, Environmental Management Systems) — not only the ISO number.",
   "KNOWLEDGE CATEGORY (HARD mandatory): Every question MUST set primary_knowledge_category to exactly one slug from the 14-category framework. Diversify across the exam — do not reuse only 1–2 categories.",
-  "Prefer: precise knowledge; clause interpretation; relationships between requirements; mandatory vs guidance; structure/intent; documented information; procedural application; distinctions between similar requirements.",
-  "Each question object MUST include: question, options (A–D), correct_answer, explanation, standard, version, clause, subclause (when applicable), exam_level, difficulty, question_type, primary_knowledge_category, secondary_knowledge_categories (optional), iso_standard_category, source_document.",
+  `COMPETENCY DOMAIN (HARD mandatory): Every question MUST set competency_domain to exactly one slug from the competency domain list based on requirement meaning and scenario intent — never from clause number alone. Diversify domains; include ~${Math.round(MASTERY_MIN_AUDIT_RATIO * 100)}–${Math.round(MASTERY_MAX_AUDIT_RATIO * 100)}% auditing when applicable; deliberately include performance, planning, and improvement items.`,
+  "Prefer: precise knowledge; clause interpretation; implementation decisions; risk-based thinking; leadership/accountability; operational controls; performance evaluation (monitoring/measurement/management review); planning of changes and objectives; continual improvement and corrective action; relationships between requirements; mandatory vs guidance.",
+  buildCompetencyDomainPromptBlock(MASTERY_MAX_AUDIT_RATIO, MASTERY_MIN_AUDIT_RATIO),
+  "Each question object MUST include: question, options (A–D), correct_answer, explanation, standard, version, clause, subclause (when applicable), exam_level, difficulty, question_type, primary_knowledge_category, secondary_knowledge_categories (optional), competency_domain, iso_standard_category, source_document.",
   "Paraphrase requirements; do NOT paste substantial copyrighted standard text.",
-  "RACI PROFILE (context only): Industry, Management level, and Department select which categories and role lens apply — NOT an excuse to invent crisis storylines.",
+  "RACI PROFILE (context only): Industry, Management level, and Department select which categories and role lens apply — NOT an excuse to invent crisis storylines or auditor-only exams.",
   buildKnowledgeCategoryPromptBlock(),
   `Across the exam, diversify primary_knowledge_category across these slugs: ${MASTERY_KNOWLEDGE_CATEGORIES.join(", ")}.`,
+  `Across the exam, diversify competency_domain across these slugs: ${MASTERY_COMPETENCY_DOMAINS.join(", ")}.`,
   "Provide exactly FOUR single-select options (A–D). Exactly one option is defensibly correct under the cited requirement.",
-  "ANTI-GUESSABILITY (mandatory): All four options must be technically plausible and relevant to the same standard/clause/concept. Use subtle technical differences (related clauses, responsibilities, mandatory vs recommended, documented-information nuances, monitoring vs measurement vs evaluation vs review, correction vs corrective action).",
+  "ANTI-GUESSABILITY (HARD mandatory): All four options must be technically plausible and relevant to the same standard/clause/concept. Use subtle technical differences (related clauses, responsibilities, mandatory vs recommended, incomplete vs complete implementation, monitoring vs measurement vs evaluation vs review, correction vs corrective action).",
   "Do NOT use absolute trigger words that make options obviously wrong. Do NOT make the correct answer noticeably longer or more detailed. Do NOT invent false technical requirements solely to craft distractors.",
-  "LENGTH LIMITS: Stem preferably ≤80 words (concise knowledge probes). Each option preferably ≤20 words. Keep option length/specificity consistent.",
-  "Ground every requirement claim in the attached source material and/or the listed category catalog editions. If sources cannot support an expert knowledge question, omit that item rather than fabricating content.",
+  "Do NOT use answer patterns that invite guessing (all/none of the above; one option clearly more complete). Keep option length and specificity consistent.",
+  "LENGTH LIMITS: Stem preferably ≤90 words. Each option preferably ≤25 words. Keep option length/specificity consistent across A–D.",
+  "Ground every requirement claim in the attached source material and/or the listed category catalog editions. If sources cannot support a competent question, omit that item rather than fabricating content.",
 ].join(" ");
 
 /** Hardcoded post-exam upsell destinations from Mastery Lab implementation plan. */
@@ -398,11 +432,18 @@ const generateQuiz = async (payload: any) => {
     responsible_function: String(department),
     operating_context: String(industry),
     knowledge_categories: [...MASTERY_KNOWLEDGE_CATEGORIES],
+    competency_domains: [...MASTERY_COMPETENCY_DOMAINS],
+    max_audit_domain_ratio: MASTERY_MAX_AUDIT_RATIO,
+    min_audit_domain_ratio: MASTERY_MIN_AUDIT_RATIO,
     competency_pillars: [
-      "requirements",
+      "fundamentals",
       "implementation",
+      "leadership",
+      "risk",
+      "operations",
+      "performance",
+      "improvement",
       "auditing",
-      "daily_use",
     ],
   };
 
@@ -1016,6 +1057,9 @@ const generateQuiz = async (payload: any) => {
     category_standard_catalog: categoryStandardCatalog,
     catalog_iso_numbers: catalogIsoNumbers,
     knowledge_categories: [...MASTERY_KNOWLEDGE_CATEGORIES],
+    competency_domains: [...MASTERY_COMPETENCY_DOMAINS],
+    max_audit_domain_ratio: MASTERY_MAX_AUDIT_RATIO,
+    min_audit_domain_ratio: MASTERY_MIN_AUDIT_RATIO,
     source_documents: selectedFiles.slice(0, AI_MAX_ATTACHED_FILES).map((f) => ({
       title: f.title,
       version: f.version || null,
@@ -1024,7 +1068,8 @@ const generateQuiz = async (payload: any) => {
     rag_retrieval: ragHint,
     avoid_question_hashes: Array.from(priorHashes).slice(0, 40),
     difficulty_level: "EXPERT",
-    difficulty_intent: "extremely difficult knowledge examination",
+    difficulty_intent:
+      "professionally challenging ISO competency examination with balanced domains",
     difficulty_instructions: [
       EXPERT_DIFFICULTY_INSTRUCTIONS,
       roleFocus,
@@ -1032,11 +1077,12 @@ const generateQuiz = async (payload: any) => {
       `Target ~${mustKnowCount} Must Know + ~${goodToKnowCount} Good to Know questions.`,
       standardsCoveragePlan,
       "CRITICAL: Do NOT produce an exam that is mostly one standard (e.g. only ISO 15189, only ISO/IEC 27001, or only ISO 9001). Use the WHOLE category family as on isobrain.ai library category pages. Cap any single ISO number at roughly 1/6 of the exam.",
+      `CRITICAL: Include roughly ${Math.round(MASTERY_MIN_AUDIT_RATIO * 100)}–${Math.round(MASTERY_MAX_AUDIT_RATIO * 100)}% auditing-domain items when the standards support them (not zero; not a majority). Deliberately cover performance evaluation, planning/change, and continual improvement alongside implementation, risk, leadership, and operations.`,
       `ISOBrain library category catalogs (latest editions only — cite these years): ${catalogSummary || "see attached PDFs"}.`,
       "Never cite outdated editions (e.g. ISO 14001:2015) when a newer library edition exists (e.g. ISO 14001:2026).",
     ].join(" "),
     purpose:
-      "ISO Mastery Lab knowledge examination across full ISOBrain library CATEGORY FAMILIES (Must Know + Good to Know): every standard on those category pages is in scope — clause-grounded, anti-guessable, EXPERT difficulty, latest editions only.",
+      "ISO Mastery Lab competency examination across full ISOBrain library CATEGORY FAMILIES (Must Know + Good to Know): balanced domains (not audit-dominated), clause-grounded, anti-guessable distractors, latest editions only.",
     timestamp: Date.now(),
   };
 
@@ -1267,6 +1313,12 @@ const generateQuiz = async (payload: any) => {
     const secondary = secondaryRaw
       .map((c: string) => normalizeKnowledgeCategory(c))
       .filter(Boolean);
+    const competencyDomain = resolveCompetencyDomain({
+      question: String(q?.question || ""),
+      explanation: String(q?.explanation || ""),
+      options: q?.options,
+      aiDomain: q?.competency_domain || normalizeCompetencyDomain(q?.competency_domain),
+    });
     const base = {
       ...q,
       exam_level: q?.exam_level || String(management_level),
@@ -1274,6 +1326,7 @@ const generateQuiz = async (payload: any) => {
       primary_knowledge_category: primary,
       knowledge_category: primary,
       secondary_knowledge_categories: secondary,
+      competency_domain: competencyDomain,
       pillar: primary || String(q?.pillar || "").trim(),
       question_type: String(q?.question_type || "knowledge").trim() || "knowledge",
     };
@@ -1361,19 +1414,29 @@ const generateQuiz = async (payload: any) => {
     );
   }
 
-  // Knowledge-first publish set: cap situational vignettes + diversify categories
+  // Knowledge-first publish set: cap situational + audit domains; diversify categories
   const publishTarget = Math.max(requestedCount, minAccepted);
-  const publishSet = selectKnowledgePublishSet(pool, publishTarget);
+  const auditorFocused = isAuditorFocusedProfile(management_level, department);
+  const auditRatio = auditorFocused
+    ? Math.max(MASTERY_MAX_AUDIT_RATIO, 0.45)
+    : MASTERY_MAX_AUDIT_RATIO;
+  const minAuditRatio = auditorFocused ? 0.25 : MASTERY_MIN_AUDIT_RATIO;
+  const publishSet = selectKnowledgePublishSet(pool, publishTarget, {
+    maxAuditRatio: auditRatio,
+    minAuditRatio,
+  });
   if (publishSet.length < minAccepted) {
     throw new ApiError(
       httpStatus.BAD_REQUEST,
       `Quiz generation produced only ${publishSet.length} publishable knowledge questions after clause/category filters (minimum ${minAccepted} of ${requestedCount} requested). Please retry.`,
     );
   }
-  const publishIds = new Set(publishSet.map((q) => q.id));
+  // Deterministic post-generation option shuffle — do not trust AI letter positions
+  const shuffledPublish = shuffleMasteryExamOptions(publishSet);
+  const publishIds = new Set(shuffledPublish.map((q) => q.id));
   const bankExtras = pool.filter((q) => !publishIds.has(q.id));
 
-  const trustedQuestions: TrustedExamQuestion[] = publishSet.map((q) => ({
+  const trustedQuestions: TrustedExamQuestion[] = shuffledPublish.map((q) => ({
     id: q.id,
     question: q.question,
     options: q.options,
@@ -1388,6 +1451,7 @@ const generateQuiz = async (payload: any) => {
     knowledge_category: q.knowledge_category || q.primary_knowledge_category,
     primary_knowledge_category: q.primary_knowledge_category,
     secondary_knowledge_categories: q.secondary_knowledge_categories,
+    competency_domain: (q as any).competency_domain || "",
     iso_standard_category: (q as any).iso_standard_category,
     question_type: q.question_type,
     source_document: q.source_document,
@@ -1404,6 +1468,9 @@ const generateQuiz = async (payload: any) => {
     campaignId: campaign.campaignId,
     promptVersion: campaign.promptVersion,
     examMode: "knowledge_based",
+    competencyDomains: [...MASTERY_COMPETENCY_DOMAINS],
+    maxAuditDomainRatio: auditRatio,
+    minAuditDomainRatio: minAuditRatio,
     suggestedStandards: normalizedStandards,
     mustKnowCategories: mustKnowCategoryNames,
     goodToKnowCategories: goodToKnowCategoryNames,
@@ -1448,7 +1515,7 @@ const generateQuiz = async (payload: any) => {
   // Return questions with stable ids; clients may still see correct_answer for UX
   // but submit scoring ignores client-supplied keys and uses MasteryExamSession.
   const clientQuestions = trustedQuestions.map((q, idx) => {
-    const raw = publishSet[idx];
+    const raw = shuffledPublish[idx];
     const optionsRecord = Object.fromEntries(
       q.options.map((o) => [o.label, o.text]),
     );
@@ -1468,6 +1535,7 @@ const generateQuiz = async (payload: any) => {
         raw?.knowledge_category || raw?.primary_knowledge_category || "",
       primary_knowledge_category: raw?.primary_knowledge_category || "",
       secondary_knowledge_categories: raw?.secondary_knowledge_categories || [],
+      competency_domain: (raw as any)?.competency_domain || "",
       iso_standard_category: raw?.iso_standard_category || "",
       question_type: raw?.question_type || "knowledge",
       source_document: raw?.source_document || "",
@@ -1481,7 +1549,7 @@ const generateQuiz = async (payload: any) => {
   void recordQuestionHistory({
     userId: userId || null,
     guestId: guestId || null,
-    questions: publishSet.map((q) => q.question),
+    questions: shuffledPublish.map((q) => q.question),
     industry: String(industry),
   }).catch((e) =>
     console.warn("[MasteryQuiz] history write failed:", e?.message || e),
@@ -1495,7 +1563,7 @@ const generateQuiz = async (payload: any) => {
       department: String(department),
       campaignId: campaign.campaignId,
       promptVersion: campaign.promptVersion,
-      questions: bankExtras,
+      questions: shuffleMasteryExamOptions(bankExtras),
     }).catch((e) =>
       console.warn("[MasteryQuiz] bank stash failed:", e?.message || e),
     );

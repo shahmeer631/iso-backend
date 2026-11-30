@@ -17,7 +17,7 @@ export const MASTERY_ACTIVE_CAMPAIGN_ID =
 
 /** Prompt / generation contract version stamped on sessions. */
 export const MASTERY_PROMPT_VERSION =
-  "knowledge-exam-v6-lab-family-rotation";
+  "knowledge-exam-v8-shuffle-audit-balance";
 
 export const MASTERY_CAMPAIGN_STATUS = {
   previous: "closed",

@@ -1,0 +1,181 @@
+{
+  "id": "live-healthcare-entry-quality",
+  "guestId": "quality-audit-live-healthcare-entry-quality-60e65607-aaaa-47fe-a4ba-a9d6247dacda",
+  "industry": "Healthcare",
+  "management_level": "Entry",
+  "department": "Quality",
+  "promptVersion": "knowledge-exam-v8-shuffle-audit-balance",
+  "served_from": "live_generate",
+  "sourceDocuments": [
+    "ISO 9000:2026 Quality management — Fundamentals and vocabulary",
+    "ISO 7101:2023 Healthcare organization management — Management systems for quality in healthcare organizations — Requirements",
+    "ISO 9001:2026 Quality management systems — Requirements",
+    "ISO 10993-1:2025 Biological evaluation of medical devices Part 1: Requirements and general principles for the evaluation of biological safety within a risk management process",
+    "ISO 9004:2018 Quality management Quality of an organization – Guidance to achieve sustained success"
+  ],
+  "questionCount": 12,
+  "domainCounts": {
+    "documentation": 2,
+    "implementation": 2,
+    "decision_making": 3,
+    "risk": 2,
+    "auditing": 1,
+    "performance": 1,
+    "operations": 1
+  },
+  "answerLetters": {
+    "C": 4,
+    "D": 1,
+    "A": 7
+  },
+  "auditCount": 1,
+  "auditPct": 8.3,
+  "editions": [
+    "ISO 9001:2026",
+    "ISO 13485:2016",
+    "ISO 15189:2022",
+    "ISO 45001:2018",
+    "ISO 14044:2006",
+    "ISO 19011",
+    "ISO 45003:2021",
+    "ISO 14001:2026",
+    "ISO 14031:2021",
+    "ISO 37301",
+    "ISO 9004:2018",
+    "ISO 10013:2021"
+  ],
+  "questions": [
+    {
+      "question": "Under ISO 9001:2026 clause 7.5, a manufacturer stores approved procedures in a controlled electronic repository, but supervisors also retain locally edited printed copies at workstations. Several copies have no revision status. What should the quality professional implement?",
+      "standard": "ISO 9001:2026",
+      "version": "",
+      "clause": "7.5",
+      "competency_domain_ai": "documentation",
+      "competency_domain_resolved": "documentation",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 13485:2016 clause 7.3.9, a medical-device design change improves battery life but alters enclosure temperature. The company updates the drawing and begins production without assessing whether the change affects risk controls or regulatory submissions. What should occur before routine release?",
+      "standard": "ISO 13485:2016",
+      "version": "",
+      "clause": "7.3",
+      "competency_domain_ai": "implementation",
+      "competency_domain_resolved": "implementation",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 15189:2022 clause 6.4, a laboratory’s analyzer is serviced by the manufacturer. After service, the laboratory resumes patient testing based only on the service engineer’s statement that the analyzer is operational. No local verification of performance is recorded. What should the laboratory do?",
+      "standard": "ISO 15189:2022",
+      "version": "",
+      "clause": "6.4",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 45001:2018 clause 6.1.2.1, a warehouse identifies forklift collision hazards but excludes pedestrian congestion at shift change because no accident has occurred. The organization has recently changed staffing patterns. What should the OH&S professional do?",
+      "standard": "ISO 45001:2018",
+      "version": "",
+      "clause": "6.1",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "D",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 14044:2006 clause 4.2, a company compares two packaging systems but does not define the functional unit, system boundary, allocation approach, or intended audience. It then publishes a single environmental ranking. What must be established first?",
+      "standard": "ISO 14044:2006",
+      "version": "",
+      "clause": "4.2",
+      "competency_domain_ai": "implementation",
+      "competency_domain_resolved": "implementation",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 19011:2026 clause 6, an internal auditor is assigned to review a process managed by the auditor’s spouse. The audit manager says the auditor’s technical expertise outweighs the relationship. What should the audit programme manager do?",
+      "standard": "ISO 19011",
+      "version": "",
+      "clause": "6",
+      "competency_domain_ai": "auditing",
+      "competency_domain_resolved": "auditing",
+      "correct_answer": "A",
+      "audit": true,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 45003:2021 clause 6, an employee survey shows workload pressure and low role clarity concentrated in one department. Management proposes a resilience webinar for all employees but has not assessed work design, staffing, or supervisory practices. What is the stronger response?",
+      "standard": "ISO 45003:2021",
+      "version": "",
+      "clause": "6",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 14001:2026 clause 6.1.2, a coating facility lists solvent emissions as an environmental aspect but excludes energy use, packaging waste, and impacts associated with purchased solvents. The assessment considers only normal operating conditions. What should be corrected?",
+      "standard": "ISO 14001:2026",
+      "version": "",
+      "clause": "6.1",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 14031:2021 clause 5, an organization reports a 12% reduction in electricity use but production volume fell by 20% during the same period. Management concludes environmental performance improved without examining intensity, operating context, or data quality. What should the evaluator recommend?",
+      "standard": "ISO 14031:2021",
+      "version": "",
+      "clause": "5",
+      "competency_domain_ai": "performance",
+      "competency_domain_resolved": "performance",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 37301:2021 clause 8.1, a compliance obligation register identifies new data-protection requirements, but no owner, implementation action, operational control, or effectiveness review is assigned. What should the compliance function establish?",
+      "standard": "ISO 37301",
+      "version": "",
+      "clause": "8.1",
+      "competency_domain_ai": "operations",
+      "competency_domain_resolved": "operations",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 9004:2018 clause 8, a successful organization tracks customer complaints and revenue but does not evaluate organizational learning, innovation, supplier relationships, or capability to sustain results. Senior management wants to assess long-term success. What approach is most suitable?",
+      "standard": "ISO 9004:2018",
+      "version": "",
+      "clause": "8",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 10013:2021 clause 7, a service organization’s procedure manual reproduces every sentence of the applicable standard, duplicates forms, and is difficult for staff to use. Process owners want to simplify it while retaining evidence of controlled information. What is the best design principle?",
+      "standard": "ISO 10013:2021",
+      "version": "",
+      "clause": "7",
+      "competency_domain_ai": "documentation",
+      "competency_domain_resolved": "documentation",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "id": "manufacturing-intermediate-ops",
+  "industry": "Manufacturing",
+  "management_level": "Intermediate",
+  "department": "Operations",
+  "rawCount": 12,
+  "acceptedCount": 9,
+  "rejectedCount": 3,
+  "rejectedReasons": [
+    {
+      "index": 0,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    },
+    {
+      "index": 4,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    },
+    {
+      "index": 7,
+      "reason": "Missing clause/subclause reference (knowledge exam requires clause grounding on every question)",
+      "qualityScore": 30
+    }
+  ],
+  "reviewedCount": 9,
+  "domainCounts": {
+    "leadership": 2,
+    "planning": 1,
+    "performance": 2,
+    "documentation": 3,
+    "operations": 1
+  },
+  "answerLetters": {
+    "A": 5,
+    "C": 2,
+    "D": 1,
+    "B": 1
+  },
+  "auditCount": 0,
+  "auditPct": 0,
+  "obviousOptionIssues": 0,
+  "questions": [
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A plant manager approves production targets but leaves quality decisions entirely to the quality department. Supervisors receive no evidence that conformity and customer satisfaction are management priorities. Under ISO 9001:2015, clause 5.1.1, what leadership action is most appropriate?",
+      "standard": "ISO 9001:2015",
+      "clause": "5.1",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Demonstrate accountability for QMS effectiveness and integrate requirements into business processes."
+        },
+        {
+          "label": "B",
+          "text": "Delegate quality responsibility to supervisors while retaining approval of inspection records."
+        },
+        {
+          "label": "C",
+          "text": "Add a quality slogan to the policy and review it during the next management meeting."
+        },
+        {
+          "label": "D",
+          "text": "Require the quality manager to assume accountability for all conformity-related decisions."
+        }
+      ],
+      "explanation": "Clause 5.1.1 requires top management to demonstrate leadership and commitment, including taking accountability for the effectiveness of the QMS and ensuring its requirements are integrated into organizational business processes. Option D improperly transfers accountability. Option C is symbolic and insufficient. Option B treats quality as delegated control rather than integrated leadership responsibility.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          11,
+          15,
+          11
+        ],
+        "max": 15,
+        "min": 11,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "An organization identifies risks from obsolete software, uncertain supplier capacity, and inconsistent operator training. Under ISO 9001:2015, clause 6.1, which implementation best reflects the requirement?",
+      "standard": "ISO 9001:2015",
+      "clause": "6.1",
+      "competency_domain": "planning",
+      "inferred_domain": "planning",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Document risks only when they result in a nonconformity or customer complaint."
+        },
+        {
+          "label": "B",
+          "text": "Use a risk register with fixed scoring thresholds and mandatory treatment for every listed risk."
+        },
+        {
+          "label": "C",
+          "text": "Identify and address risks and opportunities in proportion to their potential effect on product and service conformity."
+        },
+        {
+          "label": "D",
+          "text": "Apply the same preventive action to every risk so that treatment is demonstrably consistent."
+        }
+      ],
+      "explanation": "Clause 6.1 requires the organization to consider issues and requirements from clauses 4.1 and 4.2, determine risks and opportunities, and plan actions to address them. Actions should be proportionate to potential impact. Option B imposes an unsupported mandatory methodology. Option A is reactive and excludes preventive consideration. Option D ignores proportionality and context.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          15,
+          17,
+          14
+        ],
+        "max": 17,
+        "min": 12,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A business sets an objective to reduce delivery delays but defines neither a baseline nor a target date. Departments report activities completed, but management cannot determine whether performance improved. Under ISO 9001:2015, clause 6.2, what is missing?",
+      "standard": "ISO 9001:2015",
+      "clause": "6.2",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "declarative",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "A requirement that the objective be identical for every operational department."
+        },
+        {
+          "label": "B",
+          "text": "A documented procedure describing every department’s daily scheduling activities."
+        },
+        {
+          "label": "C",
+          "text": "A quality policy revision linking the objective to the organization’s strategic direction."
+        },
+        {
+          "label": "D",
+          "text": "Measurable criteria and planning information needed to evaluate achievement of the objective."
+        }
+      ],
+      "explanation": "Clause 6.2.2 requires planning how quality objectives will be achieved, including what will be done, resources, responsibility, completion timing, and evaluation of results. Clause 6.2.1 requires objectives to be measurable or capable of performance evaluation. Option D identifies the core deficiency. Options A and D impose unnecessary uniformity, while B does not address evaluation or implementation planning.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          9,
+          12,
+          12
+        ],
+        "max": 12,
+        "min": 9,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A production team assigns an experienced operator to a new process without formal training. The operator has achieved acceptable output for two weeks, but no competence criteria or evaluation exists. Under ISO 9001:2015, clause 7.2, what is the appropriate response?",
+      "standard": "ISO 9001:2015",
+      "clause": "7.2",
+      "competency_domain": "performance",
+      "inferred_domain": "performance",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Require a formal external qualification because internal evaluation cannot establish competence."
+        },
+        {
+          "label": "B",
+          "text": "Retrain all production personnel because competence must be demonstrated identically across the workforce."
+        },
+        {
+          "label": "C",
+          "text": "Define required competence, provide or obtain it, evaluate effectiveness, and retain appropriate evidence."
+        },
+        {
+          "label": "D",
+          "text": "Accept competence based on output results because practical experience is sufficient evidence."
+        }
+      ],
+      "explanation": "Clause 7.2 requires determining necessary competence, ensuring people are competent through education, training, or experience, taking action where needed, evaluating effectiveness, and retaining evidence. Option D assumes competence without defined criteria or evaluation. Option A overstates external certification. Option B ignores role-specific competence needs and proportionality.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          13,
+          13,
+          12
+        ],
+        "max": 13,
+        "min": 11,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "An organization maintains controlled work instructions electronically. Operators can access obsolete copies from a shared archive, and changes are communicated informally. Under ISO 9001:2015, clause 7.5, what control is most necessary?",
+      "standard": "ISO 9001:2015",
+      "clause": "7.5",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Ensure relevant documented information is available, suitable, controlled, and protected from unintended use."
+        },
+        {
+          "label": "B",
+          "text": "Retain every historical version at each workstation to demonstrate document history."
+        },
+        {
+          "label": "C",
+          "text": "Allow operators to edit instructions locally provided supervisors review changes monthly."
+        },
+        {
+          "label": "D",
+          "text": "Print all instructions and withdraw electronic access to eliminate version ambiguity."
+        }
+      ],
+      "explanation": "Clause 7.5 requires documented information to be controlled for availability, suitability, distribution, access, retrieval, use, storage, preservation, change control, retention, and disposition as applicable. Option A captures the balanced requirement. Option D is excessive and does not itself control paper copies. Option C permits uncontrolled alteration. Option B increases confusion rather than preventing unintended use.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          11,
+          11,
+          11
+        ],
+        "max": 13,
+        "min": 11,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A manufacturer has approved process parameters, but operators sometimes bypass an automated interlock during rush orders without authorization. Final inspection usually detects defects, although several escaped recently. Under ISO 9001:2015, clause 8.5.1, what is the best operational response?",
+      "standard": "ISO 9001:2015",
+      "clause": "8.5",
+      "competency_domain": "operations",
+      "inferred_domain": "operations",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Define and enforce controlled production conditions, including authorized process criteria and prevention of unintended bypass."
+        },
+        {
+          "label": "B",
+          "text": "Increase final inspection frequency while allowing experienced operators to continue bypassing the interlock."
+        },
+        {
+          "label": "C",
+          "text": "Remove the interlock so that the documented process reflects actual production practice."
+        },
+        {
+          "label": "D",
+          "text": "Replace all operators because individual behavior is the primary cause of process variation."
+        }
+      ],
+      "explanation": "Clause 8.5.1 requires production and service provision under controlled conditions, including available documented information, suitable monitoring and measuring resources, competent personnel, validation where applicable, and actions preventing human error. Option A addresses process control and authorization. Option B relies on detection. Options C and D avoid systemic control and weaken the intended process.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          15,
+          13,
+          12,
+          13
+        ],
+        "max": 15,
+        "min": 12,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A company releases finished equipment after inspection, but the inspection record identifies only the inspector’s initials and contains no acceptance criteria or traceable product reference. Under ISO 9001:2015, clause 8.6, what should the release process ensure?",
+      "standard": "ISO 9001:2015",
+      "clause": "8.6",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "A customer approval email because customer acceptance replaces internal release evidence."
+        },
+        {
+          "label": "B",
+          "text": "A completed record showing evidence of conformity with acceptance criteria and traceability to the authorized release."
+        },
+        {
+          "label": "C",
+          "text": "A certificate of analysis for every batch, regardless of whether the process requires laboratory testing."
+        },
+        {
+          "label": "D",
+          "text": "A signed statement from the production manager confirming that the batch appears satisfactory."
+        }
+      ],
+      "explanation": "Clause 8.6 requires planned arrangements to be implemented at appropriate stages and documented information retained as evidence of conformity with acceptance criteria, including traceability to the person authorizing release. Option B reflects both evidentiary elements. Option D lacks objective conformity evidence. Option A does not replace internal verification. Option C imposes an irrelevant universal document.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          16,
+          15,
+          13
+        ],
+        "max": 16,
+        "min": 11,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "Monthly reports show customer complaints falling while warranty returns and rework hours rise. Management reviews only the complaint count. Under ISO 9001:2015, clauses 9.1.3 and 9.3, what should management do?",
+      "standard": "ISO 9001:2015",
+      "clause": "9.1",
+      "competency_domain": "performance",
+      "inferred_domain": "performance",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Analyze relevant data using multiple indicators and evaluate trends, conformity, customer satisfaction, and process performance."
+        },
+        {
+          "label": "B",
+          "text": "Set a lower complaint target so that the existing trend demonstrates continual improvement."
+        },
+        {
+          "label": "C",
+          "text": "Continue using complaints as the primary indicator because they directly represent customer feedback."
+        },
+        {
+          "label": "D",
+          "text": "Stop measuring complaints because warranty returns provide a more objective single measure."
+        }
+      ],
+      "explanation": "Clause 9.1.3 requires analyzing and evaluating appropriate data and information, including conformity, customer satisfaction, QMS performance, process effectiveness, provider performance, and opportunities for improvement. Clause 9.3 requires management review of relevant performance information. Option A integrates the evidence. Options A and C use single measures, while D manipulates the indicator rather than improving performance.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          15,
+          13,
+          13,
+          12
+        ],
+        "max": 15,
+        "min": 12,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "manufacturing-intermediate-ops",
+      "question": "A recurring dimensional defect is corrected by repairing affected units. The organization records the repair but does not investigate causes, assess whether similar products are affected, or verify recurrence. Under ISO 9001:2015, clause 10.2, what is required?",
+      "standard": "ISO 9001:2015",
+      "clause": "10.2",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "conditional",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Investigate the cause, assess related risks, implement appropriate action, and review effectiveness."
+        },
+        {
+          "label": "B",
+          "text": "Close the issue after repair because the nonconforming output has been brought into conformity."
+        },
+        {
+          "label": "C",
+          "text": "Issue a supplier corrective action automatically because recurring defects normally originate externally."
+        },
+        {
+          "label": "D",
+          "text": "Increase inspection indefinitely because additional detection is the most reliable corrective action."
+        }
+      ],
+      "explanation": "Clause 10.2 requires reacting to the nonconformity, controlling or correcting it, dealing with consequences, evaluating the need for action to eliminate causes, implementing action, reviewing effectiveness, updating risks and opportunities when necessary, and retaining documented information. Option B confuses correction with corrective action. Options C and D assume causes and emphasize containment without systemic evaluation.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          14,
+          12,
+          12
+        ],
+        "max": 14,
+        "min": 12,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    }
+  ]
+}

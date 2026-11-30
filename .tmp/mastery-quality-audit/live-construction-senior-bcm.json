@@ -1,0 +1,176 @@
+{
+  "id": "live-construction-senior-bcm",
+  "guestId": "quality-audit-live-construction-senior-bcm-ebd3c2a7-aab2-4f15-adaa-8669d27c9c70",
+  "industry": "Construction & Engineering",
+  "management_level": "Senior",
+  "department": "Business Continuity",
+  "promptVersion": "knowledge-exam-v8-shuffle-audit-balance",
+  "served_from": "live_generate",
+  "sourceDocuments": [
+    "ISO 9000:2026 Quality management — Fundamentals and vocabulary",
+    "ISO 45001:2018 Occupational health and safety management systems Requirements with guidance for use",
+    "ISO 9001:2026 Quality management systems — Requirements",
+    "ISO 45002:2023 Occupational health and safety management systems — General guidelines for the implementation of ISO 45001:2018",
+    "ISO 9004:2018 Quality management Quality of an organization – Guidance to achieve sustained success"
+  ],
+  "questionCount": 12,
+  "domainCounts": {
+    "context": 1,
+    "auditing": 1,
+    "documentation": 1,
+    "implementation": 3,
+    "operations": 1,
+    "improvement": 1,
+    "risk": 3,
+    "decision_making": 1
+  },
+  "answerLetters": {
+    "D": 1,
+    "A": 2,
+    "B": 7,
+    "C": 2
+  },
+  "auditCount": 1,
+  "auditPct": 8.3,
+  "editions": [
+    "ISO 22301",
+    "ISO 19011:2026",
+    "ISO 9001",
+    "ISO 37301",
+    "ISO 45001"
+  ],
+  "questions": [
+    {
+      "question": "Under ISO 22301:2019 clause 4.3, a manufacturer excludes its outsourced payroll service from the business continuity management system scope because payroll staff are not located at company premises. The service is needed to pay emergency workers during prolonged disruption. What is the most appropriate action?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "4.3",
+      "competency_domain_ai": "context",
+      "competency_domain_resolved": "context",
+      "correct_answer": "D",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 19011:2026 clause 6, an auditor reviewing a continuity programme accepts management’s statement that all critical activities were tested but does not sample evidence, interview process owners, or trace results to objectives. What is the principal weakness?",
+      "standard": "ISO 19011:2026",
+      "version": "",
+      "clause": "6",
+      "competency_domain_ai": "auditing",
+      "competency_domain_resolved": "auditing",
+      "correct_answer": "A",
+      "audit": true,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 9001:2026 clause 7.5, a continuity procedure is available in printed form at three sites, but one site uses an obsolete revision and cannot demonstrate control of distribution or protection from unintended alteration. What should the organization implement?",
+      "standard": "ISO 9001",
+      "version": "",
+      "clause": "7.5",
+      "competency_domain_ai": "documentation",
+      "competency_domain_resolved": "documentation",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 37301:2021 clause 8.1, a company’s continuity procurement process allows emergency purchases without conflict-of-interest checks or documented approval. Management argues that urgency justifies bypassing compliance controls. What should be implemented?",
+      "standard": "ISO 37301",
+      "version": "",
+      "clause": "8.1",
+      "competency_domain_ai": "implementation",
+      "competency_domain_resolved": "implementation",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 45001:2018 clause 8.1, a continuity plan requires employees to work extended shifts during a prolonged outage, but the organization has not assessed fatigue, staffing capacity, or emergency arrangements for the altered work pattern. What should be done?",
+      "standard": "ISO 45001",
+      "version": "",
+      "clause": "8.1",
+      "competency_domain_ai": "operations",
+      "competency_domain_resolved": "operations",
+      "correct_answer": "C",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 5.2, senior management approves a continuity policy containing broad commitments but no statement that continuity objectives will be integrated into business processes. Operational managers then treat continuity as an emergency-response function only. What should be changed?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "5.2",
+      "competency_domain_ai": "improvement",
+      "competency_domain_resolved": "improvement",
+      "correct_answer": "A",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 6.1, a hospital identifies loss of its laboratory information system as a continuity risk. The risk register lists likelihood and impact but does not show how treatment decisions support continuity objectives. What is the most competent next step?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "6.1",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 6.2, a data center sets an objective to restore critical services within four hours but assigns no owner, resources, measurement method, or review date. Which implementation is required?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "6.2",
+      "competency_domain_ai": "implementation",
+      "competency_domain_resolved": "implementation",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 7.4, a company’s emergency notification list contains personal mobile numbers, but employees do not know who may authorize external communications during a disruption. What is the most appropriate improvement?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "7.4",
+      "competency_domain_ai": "decision_making",
+      "competency_domain_resolved": "decision_making",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 8.2, a retailer identifies loss of its distribution center but analyzes impacts only at the corporate level. It has not determined time-sensitive activities, dependencies, or the consequences of interruption over time. What should be completed?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "8.2",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 8.3, a call center chooses a geographically distant backup site because it is inexpensive, but the site depends on the same telecommunications carrier and regional power grid. The selected solution meets the stated recovery time only under normal conditions. What should management do?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "8.3",
+      "competency_domain_ai": "risk",
+      "competency_domain_resolved": "risk",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    },
+    {
+      "question": "Under ISO 22301:2019 clause 8.4, a business continuity plan instructs staff to relocate operations but does not identify activation criteria, authority, contacts, required resources, or handover arrangements. What is the most appropriate implementation decision?",
+      "standard": "ISO 22301",
+      "version": "",
+      "clause": "8.4",
+      "competency_domain_ai": "implementation",
+      "competency_domain_resolved": "implementation",
+      "correct_answer": "B",
+      "audit": false,
+      "source_document": ""
+    }
+  ]
+}

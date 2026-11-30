@@ -1,0 +1,536 @@
+{
+  "id": "construction-senior-bcm",
+  "industry": "Construction & Engineering",
+  "management_level": "Senior",
+  "department": "Business Continuity",
+  "rawCount": 13,
+  "acceptedCount": 11,
+  "rejectedCount": 2,
+  "rejectedReasons": [
+    {
+      "index": 0,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    },
+    {
+      "index": 5,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    }
+  ],
+  "reviewedCount": 11,
+  "domainCounts": {
+    "implementation": 3,
+    "risk": 2,
+    "decision_making": 3,
+    "context": 1,
+    "auditing": 1,
+    "performance": 1
+  },
+  "answerLetters": {
+    "D": 5,
+    "A": 3,
+    "B": 1,
+    "C": 2
+  },
+  "auditCount": 1,
+  "auditPct": 9.1,
+  "obviousOptionIssues": 1,
+  "questions": [
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "A business continuity manager is revising the management system under ISO 22301:2019, clause 5.3. The organization has appointed a coordinator but has not defined who approves continuity objectives, allocates resources, or reports performance. What is the most appropriate implementation decision?",
+      "standard": "ISO 22301:2019",
+      "clause": "5.3",
+      "competency_domain": "implementation",
+      "inferred_domain": "implementation",
+      "primary_knowledge_category": "tacit",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Assign the decisions to the emergency response team during each disruption."
+        },
+        {
+          "label": "B",
+          "text": "Allow the coordinator to make those decisions because the role is centrally responsible."
+        },
+        {
+          "label": "C",
+          "text": "Leave the assignments flexible so they can reflect the circumstances of each incident."
+        },
+        {
+          "label": "D",
+          "text": "Define and communicate responsibilities and authorities for relevant continuity roles."
+        }
+      ],
+      "explanation": "C is correct. Clause 5.3 requires relevant roles, responsibilities, and authorities to be assigned and communicated. The system must establish who is accountable for decisions such as objectives, resources, and performance reporting before an incident occurs. A overstates the authority of one coordinator. B is too late and risks ambiguity during disruption. D treats flexibility as a substitute for defined governance.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          13,
+          13,
+          10
+        ],
+        "max": 13,
+        "min": 10,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "An organization’s ISO 22301:2019, clause 6.1, risk treatment register lists risks but contains no rationale for selected treatments, no owners, and no indication of how treatments support continuity objectives. What should the process owner add?",
+      "standard": "ISO 22301:2019",
+      "clause": "6.1",
+      "competency_domain": "risk",
+      "inferred_domain": "risk",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Only a ranking of risks, since treatment decisions remain management discretion."
+        },
+        {
+          "label": "B",
+          "text": "A complete quantitative model for every threat and vulnerability."
+        },
+        {
+          "label": "C",
+          "text": "A separate disaster-recovery plan for every risk appearing in the register."
+        },
+        {
+          "label": "D",
+          "text": "Treatment actions, ownership, priorities, and evidence of integration into the management system."
+        }
+      ],
+      "explanation": "C is correct. Clause 6.1 requires planning actions to address risks and opportunities and integration of those actions into the management system processes. The organization should make treatment decisions traceable through actions, ownership, priorities, and implementation evidence. A imposes an unnecessary universal quantitative method. B omits action planning and integration. D confuses risk treatment with creating a separate recovery plan for every individual risk.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          9,
+          11,
+          12
+        ],
+        "max": 12,
+        "min": 9,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "A telecommunications provider sets an objective under ISO 22301:2019, clause 6.2, to “improve resilience.” It has no metric, target date, responsible owner, or plan for review. Which revision best satisfies the requirement?",
+      "standard": "ISO 22301:2019",
+      "clause": "6.2",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "declarative",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Reduce restoration time for priority services from eight to four hours by September, with an assigned owner and review method."
+        },
+        {
+          "label": "B",
+          "text": "Maintain continuity capability at a level appropriate to changing business expectations."
+        },
+        {
+          "label": "C",
+          "text": "Increase resilience significantly through leadership commitment and staff awareness."
+        },
+        {
+          "label": "D",
+          "text": "Complete a continuity exercise whenever management considers operational conditions unfavorable."
+        }
+      ],
+      "explanation": "B is correct. Clause 6.2 requires business continuity objectives to be consistent with policy, measurable where practicable, monitored, communicated, updated as appropriate, and supported by planning for what, resources, responsibility, timing, and evaluation. B provides a measurable target, deadline, owner, and review basis. A and C are aspirational. D lacks a defined objective, trigger, ownership, and evaluation criteria.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          20,
+          11,
+          9,
+          10
+        ],
+        "max": 20,
+        "min": 9,
+        "lengthSpread": 11,
+        "correctLongerThanOthers": true,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "During implementation of ISO 22301:2019, clause 7.2, a response team member is technically competent but cannot demonstrate familiarity with the organization’s escalation criteria or assigned continuity role. The manager proposes relying on the person’s prior emergency experience. What is the better decision?",
+      "standard": "ISO 22301:2019",
+      "clause": "7.2",
+      "competency_domain": "implementation",
+      "inferred_domain": "implementation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Provide role-specific development and retain evidence that competence has been achieved."
+        },
+        {
+          "label": "B",
+          "text": "Accept the person as competent because prior emergency experience is transferable."
+        },
+        {
+          "label": "C",
+          "text": "Remove the person from all continuity duties until a new qualification is obtained."
+        },
+        {
+          "label": "D",
+          "text": "Assign the person to response duties but assess competence only after an actual disruption."
+        }
+      ],
+      "explanation": "C is correct. Clause 7.2 requires the organization to determine necessary competence, ensure persons are competent through education, training, or experience, take action where needed, and retain appropriate evidence. Prior experience may contribute but does not prove familiarity with this organization’s roles and escalation arrangements. A assumes equivalence. B is unnecessarily absolute. D delays assurance until the highest-consequence test.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          11,
+          13,
+          14
+        ],
+        "max": 14,
+        "min": 11,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "For ISO 22301:2019, clause 8.2, a retailer’s business impact analysis identifies maximum tolerable period of disruption but does not identify dependencies, supporting resources, or prioritized activities. What is the principal corrective design choice?",
+      "standard": "ISO 22301:2019",
+      "clause": "8.2",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "metacognitive",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Add dependencies, resources, and prioritized activities so continuity requirements can be determined."
+        },
+        {
+          "label": "B",
+          "text": "Focus exclusively on financial loss because it provides an objective prioritization basis."
+        },
+        {
+          "label": "C",
+          "text": "Replace the analysis with an enterprise risk register covering all business threats."
+        },
+        {
+          "label": "D",
+          "text": "Define recovery teams first and allow them to determine impacts during exercises."
+        }
+      ],
+      "explanation": "A is correct. Clause 8.2 requires business impact analysis to identify the impact of disrupting activities over time and determine priorities, time frames, and resources needed for continuity. Dependencies and supporting resources are essential to make the analysis operationally useful. B substitutes a broader risk process for impact analysis. C narrows impacts improperly. D reverses the sequence and postpones essential analysis.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          12,
+          12,
+          12
+        ],
+        "max": 12,
+        "min": 12,
+        "lengthSpread": 0,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "A manufacturer chooses a manual order-entry process as its continuity solution under ISO 22301:2019, clause 8.3. The solution meets the recovery time target but has not been assessed for staffing, data accuracy, legal obligations, or sustained workload. What should management require before approval?",
+      "standard": "ISO 22301:2019",
+      "clause": "8.3",
+      "competency_domain": "risk",
+      "inferred_domain": "risk",
+      "primary_knowledge_category": "a_priori",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "Deferral until the next disruption provides operational evidence."
+        },
+        {
+          "label": "B",
+          "text": "Assessment of feasibility, resource needs, dependencies, and compliance implications."
+        },
+        {
+          "label": "C",
+          "text": "Approval based solely on meeting the recovery time objective."
+        },
+        {
+          "label": "D",
+          "text": "Permanent replacement of the automated process with the manual process."
+        }
+      ],
+      "explanation": "B is correct. Clause 8.3 requires the organization to determine and select continuity strategies and solutions based on the results of the impact analysis and risk assessment, considering their requirements and implementation. Feasibility, resources, dependencies, information integrity, and legal or regulatory needs are relevant. A is too narrow. C is unjustified. D postpones validation until consequences are real.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          8,
+          9,
+          9,
+          10
+        ],
+        "max": 10,
+        "min": 8,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "A continuity plan prepared under ISO 22301:2019, clause 8.4, identifies response actions but does not state who can activate the plan, how internal and external communications occur, or how decisions are recorded. What is the most appropriate improvement?",
+      "standard": "ISO 22301:2019",
+      "clause": "8.4",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "a_posteriori",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Add every conceivable emergency so no separate scenario planning is required."
+        },
+        {
+          "label": "B",
+          "text": "Limit the plan to technical recovery steps and place communication in a separate policy."
+        },
+        {
+          "label": "C",
+          "text": "Remove detailed roles because trained responders can coordinate informally."
+        },
+        {
+          "label": "D",
+          "text": "Add activation authority, communication arrangements, responsibilities, and decision-recording controls."
+        }
+      ],
+      "explanation": "A is correct. Clause 8.4 requires documented procedures and information for responding to disruption, including roles and responsibilities, communication, activation, response, and recovery arrangements appropriate to the organization. B relies on undocumented assumptions. C fragments essential response arrangements. D creates unnecessary complexity and does not ensure the plan is usable or proportionate.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          14,
+          9,
+          9
+        ],
+        "max": 14,
+        "min": 9,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "An organization conducts an annual continuity exercise under ISO 22301:2019, clause 8.5, but repeats the same successful tabletop with identical participants and records only attendance. What change would most improve conformity and assurance?",
+      "standard": "ISO 22301:2019",
+      "clause": "8.5",
+      "competency_domain": "context",
+      "inferred_domain": "context",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "Increase the exercise frequency without changing its design or evaluation method."
+        },
+        {
+          "label": "B",
+          "text": "Replace exercises with staff surveys because disruption cannot be replicated accurately."
+        },
+        {
+          "label": "C",
+          "text": "Conduct a full-scale live interruption of production to validate every arrangement."
+        },
+        {
+          "label": "D",
+          "text": "Use varied, risk-informed exercises with objectives, evaluation criteria, results, and follow-up actions."
+        }
+      ],
+      "explanation": "B is correct. Clause 8.5 requires exercising and testing procedures to ensure they are consistent with business continuity objectives, involve relevant interested parties where appropriate, minimize disruption, and produce evaluated results and actions. Repetition without learning provides weak assurance. A increases frequency without effectiveness. C removes practical validation. D is disproportionate and may create unacceptable risk.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          11,
+          11,
+          12
+        ],
+        "max": 12,
+        "min": 11,
+        "lengthSpread": 1,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "During an internal audit performed under ISO 22301:2019, clause 9.2, the auditor samples only documented plans and does not examine exercise results, corrective actions, or management review outputs. What is the principal weakness?",
+      "standard": "ISO 22301:2019",
+      "clause": "9.2",
+      "competency_domain": "auditing",
+      "inferred_domain": "auditing",
+      "primary_knowledge_category": "experiential",
+      "correct_answer": "D",
+      "options": [
+        {
+          "label": "A",
+          "text": "The audit must test every continuity activity before any conclusion can be reached."
+        },
+        {
+          "label": "B",
+          "text": "The audit is invalid unless performed by an external certification auditor."
+        },
+        {
+          "label": "C",
+          "text": "The audit should assess only whether plans contain all required headings."
+        },
+        {
+          "label": "D",
+          "text": "The audit lacks sufficient evidence about implementation and system effectiveness across relevant processes."
+        }
+      ],
+      "explanation": "B is correct. Clause 9.2 requires the organization to conduct internal audits at planned intervals to provide information on whether the system conforms to organizational requirements and ISO 22301 requirements and is effectively implemented and maintained. Plans alone show intent, not operation or effectiveness. A is too document-centric. C is false. D imposes exhaustive sampling beyond the requirement.",
+      "audit": true,
+      "option_quality": {
+        "lengths": [
+          13,
+          11,
+          11,
+          13
+        ],
+        "max": 13,
+        "min": 11,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "A management review under ISO 22301:2019, clause 9.3, discusses exercise results but does not consider changes in external and internal issues, performance trends, resource adequacy, or opportunities for improvement. What should the chairperson do?",
+      "standard": "ISO 22301:2019",
+      "clause": "9.3",
+      "competency_domain": "performance",
+      "inferred_domain": "performance",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Cancel the review until a major disruption supplies more meaningful information."
+        },
+        {
+          "label": "B",
+          "text": "Keep the review focused on exercise results because they are the strongest continuity evidence."
+        },
+        {
+          "label": "C",
+          "text": "Expand the review inputs and record decisions concerning suitability, adequacy, effectiveness, resources, and improvement."
+        },
+        {
+          "label": "D",
+          "text": "Delegate those topics to operational teams and retain only the meeting summary."
+        }
+      ],
+      "explanation": "C is correct. Clause 9.3 requires management review of the system’s suitability, adequacy, and effectiveness using specified inputs, including changes in issues, performance information, audit results, resource adequacy, and improvement opportunities. Outputs must include decisions and actions related to improvement and resource needs. A is incomplete. B removes management accountability. D improperly conditions review on an actual crisis.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          14,
+          14,
+          12
+        ],
+        "max": 14,
+        "min": 11,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "construction-senior-bcm",
+      "question": "After an exercise reveals that an emergency supplier could not meet its promised response time, the organization records the issue under ISO 22301:2019, clause 10.1, and immediately updates the supplier list. What further action is most important?",
+      "standard": "ISO 22301:2019",
+      "clause": "10.1",
+      "competency_domain": "implementation",
+      "inferred_domain": "implementation",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Close the issue because the supplier list has been corrected."
+        },
+        {
+          "label": "B",
+          "text": "Wait for a real disruption before deciding whether the exercise result was significant."
+        },
+        {
+          "label": "C",
+          "text": "Determine causes and contributing conditions, assess similar risks, and verify corrective-action effectiveness."
+        },
+        {
+          "label": "D",
+          "text": "Discipline the supplier manager and retain the original process unchanged."
+        }
+      ],
+      "explanation": "B is correct. Clause 10.1 requires the organization to react to nonconformity, control and correct it, deal with consequences, determine causes, check for similar issues, implement action, review effectiveness, and retain evidence. Updating a list may be correction but does not establish systemic learning or effectiveness. A closes prematurely. C is punitive and ineffective. D ignores valid exercise evidence.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          10,
+          13,
+          12,
+          10
+        ],
+        "max": 13,
+        "min": 10,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    }
+  ]
+}

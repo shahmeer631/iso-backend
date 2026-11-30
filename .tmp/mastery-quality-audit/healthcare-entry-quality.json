@@ -1,0 +1,531 @@
+{
+  "id": "healthcare-entry-quality",
+  "industry": "Healthcare",
+  "management_level": "Entry",
+  "department": "Quality",
+  "rawCount": 12,
+  "acceptedCount": 11,
+  "rejectedCount": 1,
+  "rejectedReasons": [
+    {
+      "index": 0,
+      "reason": "Question appears definitional / generic / common-sense only",
+      "qualityScore": 10
+    }
+  ],
+  "reviewedCount": 11,
+  "domainCounts": {
+    "context": 1,
+    "leadership": 3,
+    "planning": 1,
+    "documentation": 2,
+    "decision_making": 2,
+    "operations": 1,
+    "performance": 1
+  },
+  "answerLetters": {
+    "C": 3,
+    "A": 4,
+    "B": 4
+  },
+  "auditCount": 0,
+  "auditPct": 0,
+  "obviousOptionIssues": 0,
+  "questions": [
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A hospital supplies a contracted laboratory with patient samples and receives reports used for treatment decisions. Under ISO 9001:2015, clause 4.2, which approach best addresses relevant interested parties?",
+      "standard": "ISO 9001:2015",
+      "clause": "4.2",
+      "competency_domain": "context",
+      "inferred_domain": "context",
+      "primary_knowledge_category": "tacit",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Treat the laboratory as an external provider but not as an interested party."
+        },
+        {
+          "label": "B",
+          "text": "List all healthcare organizations as interested parties regardless of their relationship with the hospital."
+        },
+        {
+          "label": "C",
+          "text": "Determine relevant needs and expectations, including those affecting service conformity and patient care."
+        },
+        {
+          "label": "D",
+          "text": "Record the laboratory as an interested party only if it formally requests QMS information."
+        }
+      ],
+      "explanation": "C is correct. Clause 4.2 requires determining interested parties relevant to the QMS and their relevant requirements. The contracted laboratory may be both an external provider and an interested party because its outputs influence conformity and patient-related outcomes. A and B use an overly narrow classification. D creates an unnecessary universal list without determining relevance.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          14,
+          13,
+          14
+        ],
+        "max": 14,
+        "min": 13,
+        "lengthSpread": 1,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "Under ISO 9001:2015, clause 5.1.1, a quality manager owns the QMS procedure, while the chief executive rarely reviews process results. Department heads view quality as the manager’s responsibility. What leadership action is most appropriate?",
+      "standard": "ISO 9001:2015",
+      "clause": "5.1",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "Delegate all QMS decisions to process owners while retaining executive approval of objectives."
+        },
+        {
+          "label": "B",
+          "text": "Increase internal audits so leadership involvement can be demonstrated through audit records."
+        },
+        {
+          "label": "C",
+          "text": "Integrate QMS requirements into business processes and ensure top management accepts accountability for results."
+        },
+        {
+          "label": "D",
+          "text": "Assign the quality manager full accountability and require departments to follow the procedure."
+        }
+      ],
+      "explanation": "D is correct. Clause 5.1.1 requires top management to demonstrate leadership and commitment, including taking accountability for QMS effectiveness and integrating requirements into business processes. A, B, and C preserve the mistaken idea that quality is delegated away from top management. Audit activity cannot substitute for leadership accountability.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          13,
+          12,
+          14,
+          13
+        ],
+        "max": 14,
+        "min": 12,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A company launches a new product line and identifies cybersecurity-related delivery risks under ISO 9001:2015, clause 6.1. It documents the risks but assigns no owners, controls, timing, or evaluation method. How should this planning be improved?",
+      "standard": "ISO 9001:2015",
+      "clause": "6.1",
+      "competency_domain": "planning",
+      "inferred_domain": "planning",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Define actions to address the risks and opportunities, integrate them into QMS processes, and evaluate their effectiveness."
+        },
+        {
+          "label": "B",
+          "text": "Create a separate risk-management system because QMS planning cannot address operational uncertainty."
+        },
+        {
+          "label": "C",
+          "text": "Record the risks in the management review minutes and monitor them only after product launch."
+        },
+        {
+          "label": "D",
+          "text": "Transfer the risks entirely to the information-technology supplier through the purchasing contract."
+        }
+      ],
+      "explanation": "A is correct. Clause 6.1 requires planning actions to address risks and opportunities, integrating them into QMS processes and evaluating their effectiveness. B may be one treatment but does not eliminate organizational responsibility. C delays treatment. D wrongly requires a separate system; ISO 9001 does not prescribe a specific risk methodology.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          17,
+          12,
+          15,
+          12
+        ],
+        "max": 17,
+        "min": 12,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A service organization’s objective is “improve customer satisfaction,” but it has no measure, baseline, owner, deadline, or review method. Under ISO 9001:2015, clause 6.2, what is the principal deficiency?",
+      "standard": "ISO 9001:2015",
+      "clause": "6.2",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "The objective must be converted into a documented procedure before it can be valid."
+        },
+        {
+          "label": "B",
+          "text": "The objective lacks measurable planning elements needed to determine achievement and required actions."
+        },
+        {
+          "label": "C",
+          "text": "The organization must replace the objective with a financial target approved by top management."
+        },
+        {
+          "label": "D",
+          "text": "The organization must establish separate objectives for every employee performing customer service."
+        }
+      ],
+      "explanation": "C is correct. Clause 6.2 requires quality objectives to be consistent with policy, measurable where practicable, monitored, communicated, updated, and supported by planning that identifies actions, resources, responsibility, timing, and evaluation. A imposes an unrelated requirement. B confuses objectives with procedures. D is unnecessarily granular.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          13,
+          14,
+          12
+        ],
+        "max": 14,
+        "min": 12,
+        "lengthSpread": 2,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "Before replacing its order-processing software, an organization under ISO 9001:2015, clause 6.3, tests only technical functionality. It does not assess effects on competence, documented information, interfaces, or customer commitments. What should management add?",
+      "standard": "ISO 9001:2015",
+      "clause": "6.3",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "procedural",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "A post-implementation survey, since change planning is unnecessary when functionality is tested."
+        },
+        {
+          "label": "B",
+          "text": "A structured review of the change’s purpose, consequences, QMS integrity, resources, and responsibilities."
+        },
+        {
+          "label": "C",
+          "text": "A rule prohibiting software changes unless an external consultant validates the implementation."
+        },
+        {
+          "label": "D",
+          "text": "A requirement that software changes be approved exclusively by the information-technology department."
+        }
+      ],
+      "explanation": "B is correct. Clause 6.3 requires changes to the QMS to be carried out in a planned manner, considering the purpose and potential consequences, integrity of the QMS, resource availability, and allocation or reassignment of responsibilities and authorities. A is too narrow. C adds an unsupported universal condition. D postpones planning until after implementation.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          13,
+          12,
+          12
+        ],
+        "max": 13,
+        "min": 12,
+        "lengthSpread": 1,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A calibration laboratory uses a reference thermometer whose certificate states traceability but provides no uncertainty or results demonstrating suitability for the measurement range. Under ISO 9001:2015, clause 7.1.5, what is the best response?",
+      "standard": "ISO 9001:2015",
+      "clause": "7.1",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Verify that the monitoring resource is suitable and maintain evidence supporting its fitness for purpose."
+        },
+        {
+          "label": "B",
+          "text": "Reject all equipment lacking an accreditation symbol, regardless of intended use."
+        },
+        {
+          "label": "C",
+          "text": "Accept the certificate because any stated traceability establishes suitability."
+        },
+        {
+          "label": "D",
+          "text": "Use the thermometer while recording only the date of its next calibration."
+        }
+      ],
+      "explanation": "D is correct. Clause 7.1.5 requires suitable resources for monitoring and measuring and, where measurement traceability is required or considered essential, calibration or verification at specified intervals with retained evidence. The organization must establish suitability for intended use. A treats traceability as sufficient by itself. B imposes accreditation as a universal requirement. C omits suitability evidence.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          15,
+          11,
+          9,
+          12
+        ],
+        "max": 15,
+        "min": 9,
+        "lengthSpread": 6,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A newly promoted supervisor performs final release decisions after attending a two-hour briefing. ISO 9001:2015, clause 7.2, requires competence for assigned work. What should the organization establish before relying on the supervisor independently?",
+      "standard": "ISO 9001:2015",
+      "clause": "7.2",
+      "competency_domain": "decision_making",
+      "inferred_domain": "decision_making",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Evidence that education, training, or experience has produced the required competence for release activities."
+        },
+        {
+          "label": "B",
+          "text": "An external certification, because internal evaluation cannot demonstrate competence."
+        },
+        {
+          "label": "C",
+          "text": "A signed employee declaration confirming that the supervisor feels competent."
+        },
+        {
+          "label": "D",
+          "text": "A longer briefing, because competence requires a minimum training duration."
+        }
+      ],
+      "explanation": "A is correct. Clause 7.2 requires determining necessary competence, ensuring persons are competent through appropriate education, training, or experience, taking action where needed, evaluating the effectiveness of action, and retaining appropriate evidence. B invents a duration requirement. C is weak evidence alone. D is not universally required.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          14,
+          9,
+          10,
+          10
+        ],
+        "max": 14,
+        "min": 9,
+        "lengthSpread": 5,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A controlled work instruction is revised under ISO 9001:2015, clause 7.5. The electronic master is approved, but printed copies remain at two workstations and operators cannot distinguish current from obsolete versions. What control is required?",
+      "standard": "ISO 9001:2015",
+      "clause": "7.5",
+      "competency_domain": "documentation",
+      "inferred_domain": "documentation",
+      "primary_knowledge_category": "a_posteriori",
+      "correct_answer": "A",
+      "options": [
+        {
+          "label": "A",
+          "text": "Control distribution, access, retrieval, and prevention of unintended use of obsolete information."
+        },
+        {
+          "label": "B",
+          "text": "Allow local copies if supervisors verbally confirm the revision during each shift."
+        },
+        {
+          "label": "C",
+          "text": "Retain all obsolete copies at workstations to provide a complete history of instructions."
+        },
+        {
+          "label": "D",
+          "text": "Destroy every printed copy, because documented information must be electronic."
+        }
+      ],
+      "explanation": "C is correct. Clause 7.5.3 requires documented information to be controlled so it is available and suitable where needed, protected, and managed for distribution, access, retrieval, use, storage, preservation, change control, retention, and disposition. A prohibits a medium not prohibited by the standard. B relies on informal confirmation. D increases the risk of unintended use.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          12,
+          12,
+          13,
+          10
+        ],
+        "max": 13,
+        "min": 10,
+        "lengthSpread": 3,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A manufacturer approves a supplier solely from a historical reputation, although the supplier now provides safety-critical components. Under ISO 9001:2015, clause 8.4, what is the most appropriate control?",
+      "standard": "ISO 9001:2015",
+      "clause": "8.4",
+      "competency_domain": "operations",
+      "inferred_domain": "operations",
+      "primary_knowledge_category": "empirical",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "Continue acceptance because supplier reputation is objective evidence of capability."
+        },
+        {
+          "label": "B",
+          "text": "Determine controls and evaluation criteria based on the supplier’s effect on conformity and performance."
+        },
+        {
+          "label": "C",
+          "text": "Require the supplier to adopt the manufacturer’s complete QMS without exception."
+        },
+        {
+          "label": "D",
+          "text": "Inspect every component indefinitely, since supplier controls cannot be relied upon."
+        }
+      ],
+      "explanation": "B is correct. Clause 8.4 requires ensuring externally provided processes, products, and services conform to requirements and determining the type and extent of controls based on their impact on conformity and effectiveness of the provider’s controls. A is excessive and not required. C ignores changed risk. D may be disproportionate and does not address supplier evaluation or control systematically.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          10,
+          14,
+          11,
+          11
+        ],
+        "max": 14,
+        "min": 10,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A company’s monthly dashboard reports on-time delivery but excludes customer complaints, rework, and process capability. Under ISO 9001:2015, clause 9.1.1, what should management do?",
+      "standard": "ISO 9001:2015",
+      "clause": "9.1",
+      "competency_domain": "performance",
+      "inferred_domain": "performance",
+      "primary_knowledge_category": "conditional",
+      "correct_answer": "B",
+      "options": [
+        {
+          "label": "A",
+          "text": "Retain only on-time delivery because one stable indicator simplifies decision-making."
+        },
+        {
+          "label": "B",
+          "text": "Select relevant monitoring and measurement methods that provide evidence about process and QMS performance."
+        },
+        {
+          "label": "C",
+          "text": "Add every available indicator so monitoring is comprehensive and no information is omitted."
+        },
+        {
+          "label": "D",
+          "text": "Replace indicators with internal-audit findings, which provide more objective performance information."
+        }
+      ],
+      "explanation": "D is correct. Clause 9.1.1 requires determining what needs monitoring and measurement, the methods, timing, and when results are analyzed and evaluated. The selected information should support evaluation of QMS performance and effectiveness. A creates unnecessary measurement. B is too narrow. C substitutes one performance source for the broader monitoring requirement.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          10,
+          14,
+          13,
+          11
+        ],
+        "max": 14,
+        "min": 10,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    },
+    {
+      "profileId": "healthcare-entry-quality",
+      "question": "A recurring service failure is corrected each time it occurs, but the organization never investigates causes or checks whether the recurrence risk has changed. Under ISO 9001:2015, clause 10.2, what is missing?",
+      "standard": "ISO 9001:2015",
+      "clause": "10.2",
+      "competency_domain": "leadership",
+      "inferred_domain": "leadership",
+      "primary_knowledge_category": "situational",
+      "correct_answer": "C",
+      "options": [
+        {
+          "label": "A",
+          "text": "A requirement to report every isolated failure to the certification body."
+        },
+        {
+          "label": "B",
+          "text": "A requirement to revise the quality policy after every nonconformity."
+        },
+        {
+          "label": "C",
+          "text": "Evaluation of the need for action to eliminate causes and review of corrective-action effectiveness."
+        },
+        {
+          "label": "D",
+          "text": "A requirement to discipline the employee associated with each failure."
+        }
+      ],
+      "explanation": "C is correct. Clause 10.2 requires reacting to the nonconformity, controlling and correcting it, dealing with consequences, evaluating the need for action to eliminate causes, implementing action, reviewing effectiveness, updating risks and opportunities where necessary, and retaining documented information. A is punitive rather than causal. B and D are not general requirements.",
+      "audit": false,
+      "option_quality": {
+        "lengths": [
+          11,
+          10,
+          14,
+          10
+        ],
+        "max": 14,
+        "min": 10,
+        "lengthSpread": 4,
+        "correctLongerThanOthers": false,
+        "absoluteDistractors": false,
+        "ncGradingOptions": false
+      },
+      "qualityScore": 100
+    }
+  ]
+}

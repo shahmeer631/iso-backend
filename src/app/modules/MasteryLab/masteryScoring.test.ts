@@ -211,12 +211,12 @@ describe("Mastery question validation", () => {
     assert.equal(result.ok, false);
   });
 
-  it("accepts ISO-standard expert stems that use normative language without a numeric clause id", () => {
+  it("accepts ISO-standard expert stems that use normative language with clause grounding", () => {
     const seen = new Set<string>();
     const result = validateMasteryQuestion(
       {
         question:
-          "An ISO 9001 internal audit finds that process owners retain operational control records, yet management review never receives objective evidence that controls remain effective after change. Which conclusion is most defensible?",
+          "Under ISO 9001:2015 clause 8.5.1, process owners retain operational control records, yet management review never receives objective evidence that controls remain effective after change. Which response best reflects the requirement?",
         options: {
           A: "Records of implementation alone prove effectiveness.",
           B: "Missing evaluation evidence indicates a gap against monitoring and effectiveness expectations.",
@@ -225,7 +225,12 @@ describe("Mastery question validation", () => {
         },
         correct_answer: "B",
         explanation:
-          "ISO 9001 expects objective evidence that operational controls remain effective; implementation records alone do not satisfy monitoring and management-review expectations.",
+          "ISO 9001:2015 clause 8.5.1 expects objective evidence that operational controls remain effective; implementation records alone do not satisfy monitoring and management-review expectations.",
+        standard: "ISO 9001:2015",
+        version: "2015",
+        clause: "8.5.1",
+        primary_knowledge_category: "procedural",
+        competency_domain: "performance",
       },
       0,
       seen,

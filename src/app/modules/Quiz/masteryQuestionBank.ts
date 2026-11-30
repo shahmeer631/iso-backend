@@ -5,6 +5,14 @@ import {
   MASTERY_ACTIVE_CAMPAIGN_ID,
   MASTERY_PROMPT_VERSION,
 } from "./masteryCampaign";
+import {
+  isAuditorFocusedProfile,
+  MASTERY_MAX_AUDIT_RATIO,
+  MASTERY_MIN_AUDIT_RATIO,
+  resolveCompetencyDomain,
+} from "./masteryCompetencyDomains";
+import { selectKnowledgePublishSet } from "./masteryQuestionValidation";
+import { shuffleMasteryExamOptions } from "./masteryOptionShuffle";
 
 export const hashQuestionStem = (stem: string): string =>
   createHash("sha256")
@@ -80,6 +88,7 @@ type BankQuestionPayload = {
   knowledge_category?: string;
   primary_knowledge_category?: string;
   secondary_knowledge_categories?: string[];
+  competency_domain?: string;
   iso_standard_category?: string;
   question_type?: string;
   source_document?: string;
@@ -224,6 +233,7 @@ const toClientQuestion = (q: BankQuestionPayload) => {
     primary_knowledge_category:
       q.primary_knowledge_category || q.knowledge_category || "",
     secondary_knowledge_categories: q.secondary_knowledge_categories || [],
+    competency_domain: q.competency_domain || "",
     iso_standard_category: q.iso_standard_category || "",
     question_type: q.question_type || "knowledge",
     source_document: q.source_document || "",
@@ -282,26 +292,83 @@ export const tryServeFromQuestionBank = async (params: {
       const rowCampaign =
         String(row.campaignId || payload.campaignId || payload.campaign_id || "").trim();
       // Require active campaign stamp — unstamped legacy rows are blocked
-      return rowCampaign === campaignId;
+      if (rowCampaign !== campaignId) return false;
+      // Invalidate bank rows generated under a prior prompt contract (e.g. audit-heavy v6)
+      const rowPrompt =
+        String(
+          payload.promptVersion ||
+            payload.prompt_version ||
+            row.promptVersion ||
+            "",
+        ).trim();
+      if (rowPrompt && rowPrompt !== promptVersion) return false;
+      // Unstamped promptVersion under same campaign: treat as legacy for this contract bump
+      if (!rowPrompt) return false;
+      return true;
     });
     if (fresh.length < Math.min(params.count, 10)) {
       return null;
     }
 
-    const picked = fresh.slice(0, params.count);
+    // Prefer balanced publish when draining bank: apply same audit-domain cap
+    const bankPool = fresh.map((p: any) => {
+      const q = p.questionPayload || {};
+      return {
+        ...q,
+        _bankRowId: p.id,
+        question: q.question,
+        options: q.options,
+        competency_domain: q.competency_domain,
+        primary_knowledge_category:
+          q.primary_knowledge_category || q.knowledge_category,
+        knowledge_category: q.knowledge_category || q.primary_knowledge_category,
+        qualityScore: q.qualityScore || 0,
+      };
+    });
+    const auditorFocused = isAuditorFocusedProfile(
+      params.management_level,
+      params.department,
+    );
+    const auditRatio = auditorFocused
+      ? Math.max(MASTERY_MAX_AUDIT_RATIO, 0.45)
+      : MASTERY_MAX_AUDIT_RATIO;
+    const publishPicked = selectKnowledgePublishSet(bankPool, params.count, {
+      maxAuditRatio: auditRatio,
+      minAuditRatio: auditorFocused ? 0.25 : MASTERY_MIN_AUDIT_RATIO,
+    });
+    const order = new Map(
+      publishPicked.map((q: any, i: number) => [q._bankRowId as string, i]),
+    );
+    let picked = fresh
+      .filter((p: any) => order.has(p.id))
+      .sort(
+        (a: any, b: any) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0),
+      );
+    if (picked.length < Math.min(params.count, 10)) {
+      // Fall back to chronological if publish filter emptied the set
+      picked = fresh.slice(0, params.count);
+    }
     const now = new Date();
     await (prisma as any).masteryQuestionBank.updateMany({
       where: { id: { in: picked.map((p: any) => p.id) } },
       data: { consumedAt: now },
     });
 
-    const payloads: BankQuestionPayload[] = picked.map((p: any) => {
+    const payloadsRaw: BankQuestionPayload[] = picked.map((p: any) => {
       const q = p.questionPayload || {};
+      const options = q.options || [];
+      const answer = q.answer || q.correct_answer;
+      const competency_domain = resolveCompetencyDomain({
+        question: String(q.question || ""),
+        explanation: String(q.explanation || ""),
+        options,
+        aiDomain: q.competency_domain,
+      });
       return {
         id: q.id || randomUUID(),
         question: q.question,
-        options: q.options || [],
-        answer: q.answer || q.correct_answer,
+        options,
+        answer,
         explanation: q.explanation,
         standard: q.standard,
         version: q.version,
@@ -313,6 +380,7 @@ export const tryServeFromQuestionBank = async (params: {
         primary_knowledge_category:
           q.primary_knowledge_category || q.knowledge_category,
         secondary_knowledge_categories: q.secondary_knowledge_categories || [],
+        competency_domain,
         iso_standard_category: q.iso_standard_category || "",
         question_type: q.question_type || "knowledge",
         source_document: q.source_document,
@@ -322,9 +390,10 @@ export const tryServeFromQuestionBank = async (params: {
         promptVersion,
       };
     });
+    const payloads = shuffleMasteryExamOptions(payloadsRaw);
 
     const trustedQuestions: TrustedExamQuestion[] = payloads.map((q) => ({
-      id: q.id,
+      id: q.id!,
       question: q.question,
       options: q.options,
       answer: q.answer,
@@ -338,6 +407,7 @@ export const tryServeFromQuestionBank = async (params: {
       knowledge_category: q.knowledge_category,
       primary_knowledge_category: q.primary_knowledge_category,
       secondary_knowledge_categories: q.secondary_knowledge_categories,
+      competency_domain: q.competency_domain,
       iso_standard_category: q.iso_standard_category,
       question_type: q.question_type,
       source_document: q.source_document,
