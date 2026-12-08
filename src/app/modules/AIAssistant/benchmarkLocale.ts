@@ -190,10 +190,11 @@ export async function applyBenchmarkLocaleFallback<T extends Record<string, any>
   }
 
   // Suggestion payloads (iso-suggestions)
+  const rootRecord = root as Record<string, any>;
   const suggestions = Array.isArray(target.suggestions)
     ? target.suggestions
-    : Array.isArray(root.suggestions)
-      ? root.suggestions
+    : Array.isArray(rootRecord.suggestions)
+      ? rootRecord.suggestions
       : null;
 
   if (suggestions) {
@@ -246,7 +247,9 @@ export async function applyBenchmarkLocaleFallback<T extends Record<string, any>
       }),
     );
     if (Array.isArray(target.suggestions)) target.suggestions = enriched;
-    else if (Array.isArray(root.suggestions)) root.suggestions = enriched;
+    else if (Array.isArray(rootRecord.suggestions)) {
+      rootRecord.suggestions = enriched;
+    }
   }
 
   return root as T;

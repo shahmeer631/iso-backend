@@ -152,7 +152,7 @@ export async function localizeVideoRecord<T extends Record<string, any>>(
   const target = normalizeLocale(locale);
   if (!video || target === DEFAULT_LOCALE) return video;
 
-  let out = await translateUserFacingFields(
+  let out: Record<string, any> = await translateUserFacingFields(
     video,
     ["title", "description"],
     target,
@@ -181,7 +181,7 @@ export async function localizeVideoRecord<T extends Record<string, any>>(
     );
   }
 
-  return out;
+  return out as T;
 }
 
 export async function localizeCourseRecord<T extends Record<string, any>>(
@@ -191,7 +191,7 @@ export async function localizeCourseRecord<T extends Record<string, any>>(
   const target = normalizeLocale(locale);
   if (!course || target === DEFAULT_LOCALE) return course;
 
-  let out = await translateUserFacingFields(
+  let out: Record<string, any> = await translateUserFacingFields(
     course,
     ["title", "description", "instructor", "director"],
     target,
@@ -228,7 +228,7 @@ export async function localizeISOStandardRecord<T extends Record<string, any>>(
   const target = normalizeLocale(locale);
   if (!standard || target === DEFAULT_LOCALE) return standard;
 
-  let out = await translateUserFacingFields(
+  let out: Record<string, any> = await translateUserFacingFields(
     standard,
     ["title", "description", "summary"],
     target,
@@ -263,7 +263,7 @@ export async function localizeLessonRecord<T extends Record<string, any>>(
   const target = normalizeLocale(locale);
   if (!lesson || target === DEFAULT_LOCALE) return lesson;
 
-  let out = await translateUserFacingFields(
+  let out: Record<string, any> = await translateUserFacingFields(
     lesson,
     ["title", "content"],
     target,
