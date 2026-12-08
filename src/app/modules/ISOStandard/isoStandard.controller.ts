@@ -3,6 +3,11 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import { ISOStandardService } from "./isoStandard.service";
 import ApiError from "../../../errors/ApiErrors";
+import {
+  localizeISOStandardRecord,
+  readAcademyLocale,
+} from "../../../helpars/contentLocalization";
+import { DEFAULT_LOCALE } from "../../../helpars/locales";
 
 const createISOStandard = catchAsync(async (req, res) => {
   const result = await ISOStandardService.createISOStandard(req.body);
@@ -17,24 +22,38 @@ const createISOStandard = catchAsync(async (req, res) => {
 
 const getISOStandards = catchAsync(async (req, res) => {
   const result = await ISOStandardService.getISOStandards(req.query);
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE || !Array.isArray(result.data)
+      ? result.data
+      : await Promise.all(
+          result.data.map((standard: any) =>
+            localizeISOStandardRecord(standard, locale),
+          ),
+        );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "ISO Standards retrieved successfully",
     meta: result.meta,
-    data: result.data,
+    data,
   });
 });
 
 const getSingleISOStandard = catchAsync(async (req, res) => {
   const result = await ISOStandardService.getSingleISOStandard(req.params.id);
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? result
+      : await localizeISOStandardRecord(result as any, locale);
 
   sendResponse(res, {
     statusCode: 200,
     success: true,
     message: "ISO fetched",
-    data: result,
+    data,
   });
 });
 

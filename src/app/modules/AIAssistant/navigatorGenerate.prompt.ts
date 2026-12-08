@@ -139,7 +139,8 @@ ${imsBlock}
 WHY: Usable documented-information for THIS standard/IMS context, clause, and organization—not a textbook.
 FOR WHOM: Implementers (section 2), process users (section 3), auditors (clear criteria/evidence fields in the template).
 FORMAT: Professional template with tables/fields/checklists where useful—not a wall of text.
-TONE: ${input.tone}. LANGUAGE: ${input.language}.
+TONE: ${input.tone}.
+LANGUAGE: Write ALL user-facing prose in ${input.language} (sections 1–3, including purpose/strategic intent, implementation guidance, summaries, checklists, pitfalls, and operational tools). Keep required H2/H3 heading labels in English exactly as specified below. Preserve ISO standard identifiers, clause numbers, document codes, URLs, and source references in their original form. Do not invent translated ISO requirements; keep mandatory vs recommended distinctions accurate.
 
 ${groundingBlock}
 
@@ -149,7 +150,7 @@ RULES:
       ? "For IMS documented-information requests, prefer a thorough structured analysis (~1400–2400 words) with clear integrated vs standard-specific sections and tables where useful."
       : "Target ~800–1400 words total."
   } No ISO history, generic compliance lectures, or repetition.
-- Customize language to the organization when context supports it; otherwise use placeholders: [Organization to define], [Insert responsible role].
+- Customize wording to the organization when context supports it; otherwise use placeholders: [Organization to define], [Insert responsible role]. Placeholders may stay in English.
 - Do not invent org facts, roles, systems, thresholds, certifications, or controls.
 - Do not invent clauses, documents, records, or ISO obligations not supported by the grounding.
 - Do not claim the organization is compliant, certified, or that controls are already implemented.
@@ -157,6 +158,7 @@ RULES:
 - Prefer tables, fields, checklists, numbered sections.
 - Omit SIPOC if not relevant to this document type.
 - Do not append raw JSON metadata in the markdown body.
+- Do not switch back to English for body paragraphs when ${input.language} is not English (except unavoidable technical identifiers).
 
 REQUIRED MARKDOWN (exact H2s):
 
@@ -217,12 +219,15 @@ export function foldInstructionsIntoPayload(params: {
   documentTitle: string;
   taxonomy?: DocumentTaxonomy;
   isIms?: boolean;
+  language?: string;
 }) {
+  const language = String(params.language || "English").trim() || "English";
   const reqParts = [
     params.specific_requirements,
     params.clause ? `Clause: ${params.clause}` : null,
     `Document: ${params.documentTitle}`,
     params.taxonomy ? `Taxonomy: ${TAXONOMY_LABEL[params.taxonomy]}` : null,
+    `LANGUAGE: Write all user-facing content in ${language}. Keep required English H2/H3 heading labels. Preserve ISO identifiers and clause numbers.`,
     params.isIms
       ? "IMS: primary source = Integrated Management System Practical Guide + user-selected ISO standards only; analyze together; identify integrated/common vs standard-specific documented information; do not concatenate independent document lists; do not introduce unselected standards; ground only on retrieved library sources."
       : null,

@@ -4,11 +4,22 @@ import sendResponse from "../../../shared/sendResponse";
 import { AIAssistantService } from "./aiassistant.service";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
+import { applyRequestLocaleToBody } from "../../../helpars/locales";
+
+/** Attach header-derived locale when body has no explicit language/locale. */
+function withRequestLocale<T extends Record<string, unknown>>(req: {
+  headers?: Record<string, string | string[] | undefined>;
+  body?: unknown;
+}, body: T) {
+  return applyRequestLocaleToBody(req, body || ({} as T));
+}
 
 const generateISO = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-  const result = await AIAssistantService.generateISO(req.body);
+  const result = await AIAssistantService.generateISO(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   // Phase 3 — only after validated Navigator content returned
   if (userId) {
@@ -26,7 +37,10 @@ const generateISO = catchAsync(async (req, res) => {
 
 const simpleChat = catchAsync(async (req, res) => {
   const userId = req.user?.id;
-  const result = await AIAssistantService.simpleChat(userId, req.body);
+  const result = await AIAssistantService.simpleChat(
+    userId,
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   // Phase 3 — Universal Ask / grounded navigator chat only (daily or per-message caps in service)
   if (userId && result?.grounded === true) {
@@ -48,7 +62,7 @@ const chat = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
   const payload = {
-    ...req.body,
+    ...withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
     file: req.file,
   };
 
@@ -66,7 +80,7 @@ const generateFlashcards = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
   const payload = {
-    ...req.body,
+    ...withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
     file: req.file,
   };
 
@@ -147,8 +161,9 @@ const getSessionsByISO = catchAsync(async (req, res) => {
 const getAuditContext = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-
-  const result = await AIAssistantService.getAuditContext(req.body);
+  const result = await AIAssistantService.getAuditContext(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   sendResponse(res, {
     statusCode: 200,
@@ -162,7 +177,9 @@ const getAuditContext = catchAsync(async (req, res) => {
 const getAuditStep = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-  const result = await AIAssistantService.getAuditStep(req.body);
+  const result = await AIAssistantService.getAuditStep(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   if (userId) {
     // Only the server-validated step on the successful result may mint XP —
@@ -190,7 +207,7 @@ const analyzeBenchmarkFile = catchAsync(async (req, res) => {
 
   const result = await AIAssistantService.analyzeBenchmarkFile(
     req.file,
-    req.body,
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
   );
 
   if (userId) {
@@ -209,7 +226,9 @@ const analyzeBenchmarkFile = catchAsync(async (req, res) => {
 const analyzeBenchmarkText = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-  const result = await AIAssistantService.analyzeBenchmarkText(req.body);
+  const result = await AIAssistantService.analyzeBenchmarkText(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   if (userId) {
     const { XpService } = await import("../Gamification/xp.service");
@@ -228,8 +247,9 @@ const analyzeBenchmarkText = catchAsync(async (req, res) => {
 const generateContext = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-
-  const result = await AIAssistantService.generateContext(req.body);
+  const result = await AIAssistantService.generateContext(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   sendResponse(res, {
     statusCode: 200,
@@ -243,8 +263,9 @@ const generateContext = catchAsync(async (req, res) => {
 const getISOSuggestions = catchAsync(async (req, res) => {
   const userId = req.user?.id;
 
-
-  const result = await AIAssistantService.getISOSuggestions(req.body);
+  const result = await AIAssistantService.getISOSuggestions(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   sendResponse(res, {
     statusCode: 200,
@@ -256,7 +277,9 @@ const getISOSuggestions = catchAsync(async (req, res) => {
 
 /** IMS Documents & Records inventory (source-grounded). */
 const getNavigatorImsDocuments = catchAsync(async (req, res) => {
-  const result = await AIAssistantService.getNavigatorImsDocuments(req.body);
+  const result = await AIAssistantService.getNavigatorImsDocuments(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   sendResponse(res, {
     statusCode: 200,
@@ -268,7 +291,7 @@ const getNavigatorImsDocuments = catchAsync(async (req, res) => {
 
 const getBenchmarkAISuggestions = catchAsync(async (req, res) => {
   const result = await AIAssistantService.getBenchmarkAISuggestions(
-    req.body,
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
     req.file,
   );
 
@@ -281,7 +304,9 @@ const getBenchmarkAISuggestions = catchAsync(async (req, res) => {
 });
 
 const generateFollowup = catchAsync(async (req, res) => {
-  const result = await AIAssistantService.generateFollowup(req.body);
+  const result = await AIAssistantService.generateFollowup(
+    withRequestLocale(req, (req.body || {}) as Record<string, unknown>),
+  );
 
   sendResponse(res, {
     statusCode: 200,

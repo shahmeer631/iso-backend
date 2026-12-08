@@ -40,7 +40,14 @@ export type TranslateParams = {
   bypassCache?: boolean;
   /** Mark result as needing human review (e.g. Mastery questions) */
   reviewRequired?: boolean;
+  /** Prefer HTML MIME when translating rich lesson/body content */
+  format?: "text" | "html";
 };
+
+/** True when text looks like markup that must keep tags/links intact. */
+export function looksLikeHtml(text: string): boolean {
+  return /<\/?[a-z][\s\S]*>/i.test(String(text || ""));
+}
 
 export type TranslateResult = {
   text: string;
@@ -115,6 +122,7 @@ async function translateViaApiKey(
   texts: string[],
   target: AppLocale,
   source?: string,
+  format: "text" | "html" = "text",
 ): Promise<string[]> {
   const key = process.env.GOOGLE_TRANSLATE_API_KEY;
   if (!key) throw new Error("GOOGLE_TRANSLATE_API_KEY missing");
@@ -123,7 +131,7 @@ async function translateViaApiKey(
     key,
     q: texts,
     target: LOCALE_GOOGLE_TARGET[target],
-    format: "text",
+    format: format === "html" ? "html" : "text",
   };
   if (source && source !== "auto") {
     params.source = LOCALE_GOOGLE_TARGET[normalizeLocale(source)] || source;
@@ -153,6 +161,7 @@ async function translateViaAdc(
   texts: string[],
   target: AppLocale,
   source?: string,
+  format: "text" | "html" = "text",
 ): Promise<string[]> {
   const projectId =
     process.env.GOOGLE_CLOUD_PROJECT_ID ||
@@ -174,7 +183,7 @@ async function translateViaAdc(
   const parent = `projects/${projectId}/locations/${location}`;
   const body: Record<string, unknown> = {
     contents: texts,
-    mimeType: "text/plain",
+    mimeType: format === "html" ? "text/html" : "text/plain",
     targetLanguageCode: LOCALE_GOOGLE_TARGET[target],
   };
   if (source && source !== "auto") {
@@ -209,11 +218,12 @@ async function callGoogleTranslate(
   texts: string[],
   target: AppLocale,
   source?: string,
+  format: "text" | "html" = "text",
 ): Promise<string[]> {
   if (process.env.GOOGLE_TRANSLATE_API_KEY) {
-    return translateViaApiKey(texts, target, source);
+    return translateViaApiKey(texts, target, source, format);
   }
-  return translateViaAdc(texts, target, source);
+  return translateViaAdc(texts, target, source, format);
 }
 
 async function readDbCache(
@@ -382,10 +392,13 @@ export async function translateText(
   }
 
   try {
+    const format: "text" | "html" =
+      params.format === "html" || looksLikeHtml(text) ? "html" : "text";
     const [translated] = await callGoogleTranslate(
       [text],
       targetLocale,
       sourceLocale,
+      format,
     );
     const status: TranslationStatus = params.reviewRequired
       ? "review_required"
@@ -533,63 +546,81 @@ export async function translateBatch(
   }
 
   for (const [target, group] of byTarget) {
-    for (let offset = 0; offset < group.length; offset += maxBatchSize()) {
-      const chunk = group.slice(offset, offset + maxBatchSize());
-      const texts = chunk.map((c) => String(c.params.text || ""));
-      try {
-        const translated = await callGoogleTranslate(texts, target, "en");
-        for (let i = 0; i < chunk.length; i++) {
-          const item = chunk[i];
-          const out = translated[i] ?? texts[i];
-          const sourceLocale = item.params.sourceLocale
-            ? normalizeLocale(item.params.sourceLocale)
-            : DEFAULT_LOCALE;
-          const status: TranslationStatus = item.params.reviewRequired
-            ? "review_required"
-            : "machine_translated";
-          memoryCache.set(memKey(item.contentKey, target, item.sourceHash), {
-            text: out,
-            expiresAt: Date.now() + cacheTtlMs(),
-          });
-          await writeDbCache({
-            contentKey: item.contentKey,
-            sourceLocale,
-            targetLocale: target,
-            sourceHash: item.sourceHash,
-            sourceText: texts[i],
-            translatedText: out,
-            contentType: item.params.contentType,
-            contentId: item.params.contentId,
-            field: item.params.field,
-            status,
-          });
-          results[item.index] = {
-            text: out,
-            provider: "google",
-            cached: false,
-            translated: true,
-            targetLocale: target,
-            sourceLocale,
-            status,
-          };
-        }
-      } catch (err) {
-        console.error(
-          "[translation] batch failure:",
-          (err as Error)?.message || err,
-        );
-        for (const item of chunk) {
-          results[item.index] = {
-            text: String(item.params.text || ""),
-            provider: "google",
-            cached: false,
-            translated: false,
-            targetLocale: target,
-            sourceLocale: item.params.sourceLocale
+    // Keep HTML and plain-text in separate API batches so markup is preserved.
+    const htmlGroup = group.filter(
+      (p) =>
+        p.params.format === "html" || looksLikeHtml(String(p.params.text || "")),
+    );
+    const textGroup = group.filter((p) => !htmlGroup.includes(p));
+
+    for (const [format, formatGroup] of [
+      ["html", htmlGroup],
+      ["text", textGroup],
+    ] as const) {
+      for (let offset = 0; offset < formatGroup.length; offset += maxBatchSize()) {
+        const chunk = formatGroup.slice(offset, offset + maxBatchSize());
+        if (!chunk.length) continue;
+        const texts = chunk.map((c) => String(c.params.text || ""));
+        try {
+          const translated = await callGoogleTranslate(
+            texts,
+            target,
+            "en",
+            format,
+          );
+          for (let i = 0; i < chunk.length; i++) {
+            const item = chunk[i];
+            const out = translated[i] ?? texts[i];
+            const sourceLocale = item.params.sourceLocale
               ? normalizeLocale(item.params.sourceLocale)
-              : DEFAULT_LOCALE,
-            status: "failed",
-          };
+              : DEFAULT_LOCALE;
+            const status: TranslationStatus = item.params.reviewRequired
+              ? "review_required"
+              : "machine_translated";
+            memoryCache.set(memKey(item.contentKey, target, item.sourceHash), {
+              text: out,
+              expiresAt: Date.now() + cacheTtlMs(),
+            });
+            await writeDbCache({
+              contentKey: item.contentKey,
+              sourceLocale,
+              targetLocale: target,
+              sourceHash: item.sourceHash,
+              sourceText: texts[i],
+              translatedText: out,
+              contentType: item.params.contentType,
+              contentId: item.params.contentId,
+              field: item.params.field,
+              status,
+            });
+            results[item.index] = {
+              text: out,
+              provider: "google",
+              cached: false,
+              translated: true,
+              targetLocale: target,
+              sourceLocale,
+              status,
+            };
+          }
+        } catch (err) {
+          console.error(
+            "[translation] batch failure:",
+            (err as Error)?.message || err,
+          );
+          for (const item of chunk) {
+            results[item.index] = {
+              text: String(item.params.text || ""),
+              provider: "google",
+              cached: false,
+              translated: false,
+              targetLocale: target,
+              sourceLocale: item.params.sourceLocale
+                ? normalizeLocale(item.params.sourceLocale)
+                : DEFAULT_LOCALE,
+              status: "failed",
+            };
+          }
         }
       }
     }
@@ -612,14 +643,18 @@ export async function translateUserFacingFields<T extends Record<string, any>>(
 
   const items = fields
     .filter((f) => typeof obj[f] === "string" && String(obj[f]).trim())
-    .map((f) => ({
-      text: String(obj[f]),
-      targetLocale: locale,
-      sourceLocale: DEFAULT_LOCALE,
-      contentType: meta?.contentType,
-      contentId: meta?.contentId,
-      field: f,
-    }));
+    .map((f) => {
+      const text = String(obj[f]);
+      return {
+        text,
+        targetLocale: locale,
+        sourceLocale: DEFAULT_LOCALE,
+        contentType: meta?.contentType,
+        contentId: meta?.contentId,
+        field: f,
+        format: (looksLikeHtml(text) ? "html" : "text") as "text" | "html",
+      };
+    });
 
   if (!items.length) return obj;
   const translated = await translateBatch(items);

@@ -96,6 +96,8 @@ export async function buildNavigatorChatGrounding(params: {
   documentTitle?: string;
   clause?: string;
   generatedDocumentSnippet?: string;
+  /** AI display language (e.g. French). Defaults to English. */
+  language?: string;
 }): Promise<NavigatorChatGroundingResult> {
   const t0 = Date.now();
   const question = String(params.question || "").trim();
@@ -243,6 +245,12 @@ ${
 }
 `;
 
+  const language = String(params.language || "English").trim() || "English";
+  const languageBlock =
+    language.toLowerCase() === "english" || language.toLowerCase() === "en"
+      ? "LANGUAGE: Respond in English."
+      : `LANGUAGE: Write all user-facing answer prose in ${language}. Preserve ISO standard identifiers, clause numbers, document codes, URLs, and source references in their original form. Do not invent translated ISO requirements. Keep mandatory vs recommended distinctions accurate. Do not translate machine-readable identifiers.`;
+
   const brief = `You are ISOBrain ISO Navigator assistant (not Universal Ask AI, not Audit Lens, not Expert Studio).
 
 ORGANIZATION CONTEXT:
@@ -259,6 +267,8 @@ ${imsRules}
 AUTHORITATIVE SOURCE MATERIAL (uploaded Standards Library / IMS guide excerpts):
 ${excerpt || "(no library excerpt retrieved)"}
 ${docSnippet ? `\nPREVIOUSLY GENERATED NAVIGATOR DOCUMENT (secondary context only):\n${docSnippet}` : ""}
+
+${languageBlock}
 
 Answer the user's question directly and usefully with clear headings. Prefer concise prose over inventory tables. Never use internal system terminology (RAG, vector, embedding, prompt).`;
 

@@ -3,7 +3,7 @@
  * Do not reorder — client sequence is fixed.
  */
 import { INSTRUCTIONS_GROUNDING_CAP } from "./navigatorGenerate.grounding";
-import { buildLocaleOutputInstructions } from "../../../helpars/locales";
+import { buildAuditLensLocaleOutputInstructions } from "./auditLensLocale";
 
 export const AUDIT_STEP_META: Record<
   number,
@@ -248,9 +248,10 @@ ${guidelineBlock}
 ============================================================
 OUTPUT REQUIREMENTS (concise — relevance over volume)
 ============================================================
-${input.language ? `${buildLocaleOutputInstructions(input.language)}\n` : ""}Every section must help THIS step. Prefer bullets, checklists, and short tables. No textbook filler. No repetition.
+${input.language ? `${buildAuditLensLocaleOutputInstructions(input.language)}\n` : ""}Every section must help THIS step. Prefer bullets, checklists, and short tables. No textbook filler. No repetition.
 Ground Specification / Requirement and Documented Information in the STANDARD REQUIREMENT SOURCE when present.
 Distinguish mandatory documented information vs records vs recommended evidence when the source supports that distinction.
+Write all user-facing guidance prose in ${input.language || "English"} while keeping the required English H2/H3 heading labels below. Do not invent findings or change severity/classification. Preserve clause references and ISO identifiers.
 
 Produce markdown in the "guidance" field with EXACT H2 / H3 headings:
 
@@ -370,12 +371,15 @@ export function foldAuditInstructionsIntoPayload(params: {
   standardTitle?: string;
   standardId?: string;
   guidelineTitle?: string;
+  language?: string;
 }) {
   const locked = sanitizeLockedContext(params.lockedContext);
+  const language = String(params.language || "English").trim() || "English";
 
   const compactDirective = [
     "OUTPUT MODE: Intelligent Audit Guidance Assistant — do NOT simulate or conduct the audit.",
     `STEP ${params.stepNumber}: ${params.stepTitle} (${params.stage})`,
+    `LANGUAGE: Write all user-facing Audit Lens prose in ${language}. Keep required English H2/H3 heading labels. Preserve ISO identifiers, clause numbers, finding IDs, and severity codes. Do not invent evidence or change classifications.`,
     "Required: Auditor Guidance (What/When/Why/Specification/Evidence/Questions); Audit Work Paper; Documented Information Template; Demonstrated Case Study labeled Hypothetical — Not Actual Audit Evidence.",
     "Evidence phrasing: seek/verify — never invent records, interviews, findings, or compliance.",
     "Use iso_library_excerpt / audit_guideline_excerpt inside locked_context as primary grounding when present.",
@@ -423,6 +427,7 @@ export function foldAuditInstructionsIntoPayload(params: {
         step_number: params.stepNumber,
         step_title: params.stepTitle,
         stage: params.stage,
+        language,
         must_not_simulate_audit: true,
         must_not_fabricate_evidence_or_findings: true,
         has_iso_library_excerpt: Boolean(isoExcerpt),
@@ -435,6 +440,7 @@ export function foldAuditInstructionsIntoPayload(params: {
         ],
       },
     },
+    language,
     step_number: params.stepNumber,
     step_title: params.stepTitle,
     stage: params.stage,

@@ -7,6 +7,11 @@ import {
   ACADEMY_LESSON_LOCKED_CODE,
   canAccessVideoContent,
 } from "../../../helpars/academyLessonAccess";
+import {
+  localizeVideoRecord,
+  readAcademyLocale,
+} from "../../../helpars/contentLocalization";
+import { DEFAULT_LOCALE } from "../../../helpars/locales";
 
 const createVideo = catchAsync(async (req, res) => {
   const result = await VideoServices.createVideo(req.body);
@@ -22,12 +27,13 @@ const createVideo = catchAsync(async (req, res) => {
 const getVideos = catchAsync(async (req, res) => {
   const userId = (req as any).user?.id as string | undefined;
   const result = await VideoServices.getVideos(req.query);
+  const locale = readAcademyLocale(req);
 
   const data = [];
   for (const video of result.data || []) {
     const allowed = await canAccessVideoContent(userId, video.id);
     if (!allowed) {
-      data.push({
+      const locked = {
         ...video,
         videoUrl: null,
         description: null,
@@ -42,10 +48,19 @@ const getVideos = catchAsync(async (req, res) => {
           isLocked: true,
         })),
         isLocked: true,
-      });
+      };
+      data.push(
+        locale === DEFAULT_LOCALE
+          ? locked
+          : await localizeVideoRecord(locked as any, locale),
+      );
       continue;
     }
-    data.push(video);
+    data.push(
+      locale === DEFAULT_LOCALE
+        ? video
+        : await localizeVideoRecord(video as any, locale),
+    );
   }
 
   sendResponse(res, {
@@ -72,12 +87,17 @@ const getSingleVideo = catchAsync(async (req, res) => {
   }
 
   const result = await VideoServices.getSingleVideo(id);
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? result
+      : await localizeVideoRecord(result as any, locale);
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Video retrieved successfully",
-    data: result,
+    data,
   });
 });
 

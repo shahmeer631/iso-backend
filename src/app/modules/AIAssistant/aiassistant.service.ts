@@ -39,46 +39,38 @@ import {
   buildAuditStepInstructions,
   foldAuditInstructionsIntoPayload,
 } from "./auditLens.prompt";
+import { resolveAiLanguage } from "../../../helpars/locales";
 import {
-  resolveAiLanguage,
-  buildLocaleOutputInstructions,
-} from "../../../helpars/locales";
-import { translateText } from "../../../helpars/translationService";
-
-/** If AI returns English while another language was requested, translate user-facing markdown. */
-async function maybeTranslateAiMarkdown(
-  content: string,
-  language: string,
-): Promise<string> {
-  const lang = String(language || "English").trim().toLowerCase();
-  if (!content?.trim() || lang === "english" || lang === "en") return content;
-  // Heuristic: mostly Latin letters → likely English fallback from upstream
-  const letters = content.replace(/[^a-zA-Z\u0600-\u06FF\u0900-\u097F]/g, "");
-  const latin = (content.match(/[a-zA-Z]/g) || []).length;
-  if (letters.length > 80 && latin / Math.max(letters.length, 1) > 0.85) {
-    const locale =
-      lang.startsWith("span") || lang === "es"
-        ? "es"
-        : lang.startsWith("arab") || lang === "ar"
-          ? "ar"
-          : lang.startsWith("fr")
-            ? "fr"
-            : lang.startsWith("it")
-              ? "it"
-              : lang.startsWith("hin") || lang === "hi"
-                ? "hi"
-                : null;
-    if (!locale) return content;
-    const translated = await translateText({
-      text: content.slice(0, 4500),
-      targetLocale: locale,
-      sourceLocale: "en",
-      contentType: "ai_markdown",
-    });
-    if (translated.translated) return translated.text;
-  }
-  return content;
-}
+  applyNavigatorLocaleFallback,
+  buildNavigatorLocaleOutputInstructions,
+} from "./navigatorLocale";
+import {
+  applyAuditLensLocaleFallback,
+  buildAuditLensChatLocaleInstruction,
+  buildAuditLensLocaleOutputInstructions,
+  maybeTranslateAuditMarkdown,
+} from "./auditLensLocale";
+import {
+  appendBenchmarkLanguageToInstruction,
+  applyBenchmarkLocaleFallback,
+  buildBenchmarkChatLocaleInstruction,
+  buildBenchmarkLocaleOutputInstructions,
+  maybeTranslateBenchmarkMarkdown,
+  resolveBenchmarkAiLanguage,
+} from "./benchmarkLocale";
+import {
+  applyAssistantLocaleFallback,
+  buildAssistantChatLocaleInstruction,
+  buildAssistantLocaleOutputInstructions,
+  maybeTranslateAssistantMarkdown,
+  resolveAssistantAiLanguage,
+} from "./assistantLocale";
+import {
+  applyLibraryChatLocaleFallback,
+  buildLibraryChatLocaleInstruction,
+  buildLibraryChatLocaleOutputInstructions,
+  resolveLibraryChatAiLanguage,
+} from "./libraryChatLocale";
 import {
   isValidAuditGuidance,
   hasAuditCaseStudyContent,
@@ -344,7 +336,7 @@ const generateISO = async (payload: any = {}) => {
       imsGuideAvailable: grounding.imsGuideAvailable,
       missingEditions: grounding.missingEditions,
     }),
-    buildLocaleOutputInstructions(language),
+    buildNavigatorLocaleOutputInstructions(language),
   ].join("\n\n");
 
   const folded = foldInstructionsIntoPayload({
@@ -355,6 +347,7 @@ const generateISO = async (payload: any = {}) => {
     documentTitle: document_title,
     taxonomy: document_taxonomy,
     isIms: grounding.isIms || isIms,
+    language,
   });
 
   // Server-owned prompt only — never trust client override keys
@@ -456,13 +449,9 @@ const generateISO = async (payload: any = {}) => {
     );
   }
 
-  // Translation fallback when upstream returns English despite another language
-  if (normalized.content) {
-    normalized = {
-      ...normalized,
-      content: await maybeTranslateAiMarkdown(normalized.content, language),
-    };
-  }
+  // English-only MT safety net — skips content already generated in the target language
+  // (avoids double-translating Latin-script fr/es/it). Does not rewrite metadata identifiers.
+  normalized = await applyNavigatorLocaleFallback(normalized, language);
 
   return normalized;
 };
@@ -476,6 +465,8 @@ async function runUniversalAskStarterQuestions(params: {
   isoStandardId: string;
   standardTitle?: string;
   sessionId?: string | null;
+  language?: string;
+  locale?: string;
 }) {
   const isoStandardId = params.isoStandardId;
   if (!isValidObjectIdForAsk(isoStandardId)) {
@@ -539,28 +530,38 @@ async function runUniversalAskStarterQuestions(params: {
     };
   }
 
+  const language = resolveAssistantAiLanguage({
+    language: params.language,
+    locale: params.locale,
+  });
   const brief = [
     "You are ISOBrain Ask AI — generate starter questions for document chat over an uploaded standard.",
     "Using ONLY the REFERENCE MATERIAL below, write exactly 5 short exam-style questions a user might ask about this document.",
     "Each question must be specific enough to answer from the material. No generic ISO marketing questions. No ISOBrain module questions.",
     "Output only a numbered list (1. ... through 5.).",
+    buildAssistantLocaleOutputInstructions(language),
+    `Write the starter questions in ${language}.`,
     `STANDARD: ${params.standardTitle || iso.title}`,
     `REFERENCE MATERIAL:\n${seed}`,
   ].join("\n\n");
 
   const aiResponse = await callAI({
     messages: brief,
+    language,
     context: {
       purpose: "universal_ask",
-      instruction:
+      language,
+      instruction: [
         "Generate numbered document-grounded starter questions only. Do not answer them.",
+        buildAssistantChatLocaleInstruction(language),
+      ].join("\n"),
     },
     session_id: params.sessionId || undefined,
   });
 
   const qs = parseGeneratedExamQuestions(String(aiResponse?.response || ""), 5);
   const cleaned = filterExamStyleQuestions(qs, 5);
-  return {
+  let result: any = {
     response: cleaned.map((q, i) => `${i + 1}. ${q}`).join("\n"),
     suggested_followups: cleaned,
     session_id: params.sessionId || null,
@@ -569,7 +570,10 @@ async function runUniversalAskStarterQuestions(params: {
     standard_title: iso.title,
     standard_id: iso.id,
     sources: cleaned.length ? [iso.title] : [],
+    language,
   };
+  result = await applyAssistantLocaleFallback(result, language);
+  return result;
 }
 
 const simpleChat = async (userId: string | undefined, payload: any = {}) => {
@@ -594,36 +598,47 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
   // ── Universal Ask AI: ground in ISO + Library before calling the shared /chat engine
   if (isUniversalAskContext(parsedContext)) {
     const t0 = Date.now();
+    const askLanguage = resolveAssistantAiLanguage(payload);
 
     // Greetings / tiny chitchat — never run RAG or return a knowledge-base miss
     if (isUniversalAskGreeting(questionText)) {
       console.log(
-        `[UniversalAsk] greeting total=${Date.now() - t0}ms user=${userId || "guest"}`,
+        `[UniversalAsk] greeting total=${Date.now() - t0}ms user=${userId || "guest"} language=${askLanguage}`,
+      );
+      const greeting = await maybeTranslateAssistantMarkdown(
+        UNIVERSAL_ASK_GREETING_REPLY,
+        askLanguage,
       );
       return {
-        response: UNIVERSAL_ASK_GREETING_REPLY,
+        response: greeting.text,
         sources: [],
         session_id: payload.session_id || null,
         purpose: "universal_ask",
         grounded: false,
         standard_title: null,
         standard_id: null,
+        language: askLanguage,
       };
     }
 
     // Placeholder / template prompts (e.g. "Explain a specific clause…") — guide the user
     if (isVagueDocumentChatQuestion(questionText)) {
       console.log(
-        `[UniversalAsk] vague_question total=${Date.now() - t0}ms user=${userId || "guest"}`,
+        `[UniversalAsk] vague_question total=${Date.now() - t0}ms user=${userId || "guest"} language=${askLanguage}`,
+      );
+      const vague = await maybeTranslateAssistantMarkdown(
+        UNIVERSAL_ASK_VAGUE_QUESTION_REPLY,
+        askLanguage,
       );
       return {
-        response: UNIVERSAL_ASK_VAGUE_QUESTION_REPLY,
+        response: vague.text,
         sources: [],
         session_id: payload.session_id || null,
         purpose: "universal_ask",
         grounded: false,
         standard_title: null,
         standard_id: null,
+        language: askLanguage,
       };
     }
 
@@ -640,6 +655,8 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
             ? safeContext.standardTitle
             : undefined,
         sessionId: payload.session_id || null,
+        language: askLanguage,
+        locale: payload.locale ? String(payload.locale) : undefined,
       });
     }
 
@@ -688,31 +705,41 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       console.log(
         `[UniversalAsk] no_grounding total=${Date.now() - t0}ms retrieval=${grounding.retrievalMs}ms user=${userId || "guest"}`,
       );
-      return {
-        response:
-          grounding.unavailableMessage ||
+      const noGround = await maybeTranslateAssistantMarkdown(
+        grounding.unavailableMessage ||
           "I couldn't find enough source material in the available ISOBrain library to give you a reliable answer to that specific point. Try naming a specific standard or topic.",
+        askLanguage,
+      );
+      return {
+        response: noGround.text,
         sources: [],
         session_id: payload.session_id || null,
         purpose: "universal_ask",
         grounded: false,
         standard_title: null,
         standard_id: null,
+        language: askLanguage,
       };
     }
 
     const remoteContext = {
       purpose: "universal_ask",
+      language: askLanguage,
       isoStandardId: grounding.standardId || safeContext.isoStandardId || undefined,
-      instruction:
+      instruction: [
         "Answer as ISOBrain Ask AI — a universal ISOBrain assistant. Use only the provided REFERENCE MATERIAL from the ISOBrain Library (and any connected documents). Answer the user's question directly and clearly. Do not invent multi-standard comparisons the sources do not support. Do not append 'could not find enough source material' after a useful grounded answer. Do not run Navigator, Audit Lens, or Expert Studio workflows. Only if the core question cannot be answered from the reference material, say briefly that you could not find enough source material in the available ISOBrain library — never say that 'uploaded documents' are insufficient, and never mention RAG/retrieval internals. Never invent ISO requirements. Never use internal system terminology.",
+        buildAssistantChatLocaleInstruction(askLanguage),
+        buildAssistantLocaleOutputInstructions(askLanguage),
+      ].join("\n"),
     };
 
     let aiResponse: any;
     const tAi = Date.now();
     try {
       aiResponse = await callAI({
-        messages: grounding.brief,
+        messages: `${grounding.brief}\n\n${buildAssistantLocaleOutputInstructions(askLanguage)}`,
+        language: askLanguage,
+        locale: payload.locale,
         context: remoteContext,
         session_id: payload.session_id || undefined,
       });
@@ -728,10 +755,13 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       typeof aiResponse.response !== "string" ||
       !String(aiResponse.response).trim()
     ) {
+      const empty = await maybeTranslateAssistantMarkdown(
+        "I couldn't find enough source material in the available ISOBrain library to give you a reliable answer to that specific point.",
+        askLanguage,
+      );
       aiResponse = {
         ...(aiResponse || {}),
-        response:
-          "I couldn't find enough source material in the available ISOBrain library to give you a reliable answer to that specific point.",
+        response: empty.text,
         sources: grounding.sources,
       };
     } else {
@@ -742,8 +772,10 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       aiResponse.sources = grounding.sources.slice(0, 8);
     }
 
+    aiResponse = await applyAssistantLocaleFallback(aiResponse, askLanguage);
+
     console.log(
-      `[UniversalAsk] total=${Date.now() - t0}ms retrieval=${grounding.retrievalMs}ms ai=${Date.now() - tAi}ms user=${userId || "guest"} standard=${grounding.standardTitle || "n/a"} sources=${(aiResponse.sources || []).length}`,
+      `[UniversalAsk] total=${Date.now() - t0}ms retrieval=${grounding.retrievalMs}ms ai=${Date.now() - tAi}ms user=${userId || "guest"} standard=${grounding.standardTitle || "n/a"} sources=${(aiResponse.sources || []).length} language=${askLanguage}`,
     );
 
     return {
@@ -753,6 +785,7 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       grounded: true,
       standard_title: grounding.standardTitle || null,
       standard_id: grounding.standardId || null,
+      language: askLanguage,
     };
   }
 
@@ -785,6 +818,7 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       }
     }
 
+    const navigatorLanguage = resolveAiLanguage(payload);
     const grounding = await buildNavigatorChatGrounding({
       question: questionText,
       specificRequirements:
@@ -811,6 +845,7 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
           : typeof parsedContext.generated_document === "string"
             ? parsedContext.generated_document
             : undefined,
+      language: navigatorLanguage,
     });
 
     if (!grounding.hasGrounding) {
@@ -847,6 +882,7 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
         session_id: navigatorSession?.id || null,
         purpose: "iso_navigator",
         grounded: false,
+        language: navigatorLanguage,
       };
     }
 
@@ -857,8 +893,11 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
         messages: grounding.brief,
         context: {
           purpose: "iso_navigator",
-          instruction:
+          language: navigatorLanguage,
+          instruction: [
             "Answer as ISOBrain ISO Navigator. Use only the provided authoritative source material from uploaded Standards Library / IMS guide excerpts plus organization context. For IMS questions, analyze selected standards together — do not concatenate independent document lists. Do not invent requirements. Never use internal system terminology.",
+            buildNavigatorLocaleOutputInstructions(navigatorLanguage),
+          ].join("\n"),
         },
         session_id: navigatorSession?.id || undefined,
       });
@@ -869,10 +908,16 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       throw mapAiProxyError(error, "ISO Navigator chat");
     }
 
-    const answer =
+    let answer =
       typeof aiResponse?.response === "string" && aiResponse.response.trim()
         ? sanitizeLibraryAssistantText(aiResponse.response)
         : "The available source material does not provide enough information to answer this reliably.";
+    // English-fallback MT only — skip when already localized
+    const translatedAnswer = await applyNavigatorLocaleFallback(
+      { content: answer },
+      navigatorLanguage,
+    );
+    answer = translatedAnswer.content || answer;
 
     if (userId && navigatorSession) {
       await prisma.chatMessage.create({
@@ -918,6 +963,7 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       grounded: true,
       standard_title: grounding.standardTitle || null,
       is_ims: grounding.isIms,
+      language: navigatorLanguage,
     };
   }
 
@@ -966,6 +1012,13 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
     }
   }
 
+  const auditChatLanguage = isAuditLensChat
+    ? resolveAiLanguage(payload)
+    : undefined;
+  const benchmarkChatLanguage = isBenchmarkChat
+    ? resolveBenchmarkAiLanguage(payload)
+    : undefined;
+
   const formData = new FormData();
 
   formData.append(
@@ -975,12 +1028,73 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
       : payload.messages?.[0]?.content || "",
   );
 
-  formData.append(
-    "context",
-    typeof payload.context === "string"
-      ? payload.context
-      : JSON.stringify(payload.context || {}),
-  );
+  // Phase 3C-2/3C-3: Audit Lens + Benchmark chat forward language into context + FormData.
+  if (isAuditLensChat && auditChatLanguage) {
+    const baseContext: Record<string, unknown> =
+      typeof payload.context === "string"
+        ? (() => {
+            try {
+              return JSON.parse(payload.context) as Record<string, unknown>;
+            } catch {
+              return { raw: payload.context };
+            }
+          })()
+        : { ...(payload.context || {}) };
+
+    formData.append(
+      "context",
+      JSON.stringify({
+        ...baseContext,
+        language: auditChatLanguage,
+        locale: payload.locale || baseContext.locale,
+        instruction: [
+          String(baseContext.instruction || "").trim(),
+          buildAuditLensChatLocaleInstruction(auditChatLanguage),
+          buildAuditLensLocaleOutputInstructions(auditChatLanguage),
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      }),
+    );
+    formData.append("language", auditChatLanguage);
+    if (payload.locale) formData.append("locale", String(payload.locale));
+  } else if (isBenchmarkChat && benchmarkChatLanguage) {
+    const baseContext: Record<string, unknown> =
+      typeof payload.context === "string"
+        ? (() => {
+            try {
+              return JSON.parse(payload.context) as Record<string, unknown>;
+            } catch {
+              return { raw: payload.context };
+            }
+          })()
+        : { ...(payload.context || {}) };
+
+    formData.append(
+      "context",
+      JSON.stringify({
+        ...baseContext,
+        language: benchmarkChatLanguage,
+        locale: payload.locale || baseContext.locale,
+        instruction: [
+          String(baseContext.instruction || "").trim(),
+          buildBenchmarkChatLocaleInstruction(benchmarkChatLanguage),
+          buildBenchmarkLocaleOutputInstructions(benchmarkChatLanguage),
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      }),
+    );
+    formData.append("language", benchmarkChatLanguage);
+    if (payload.locale) formData.append("locale", String(payload.locale));
+  } else {
+    formData.append(
+      "context",
+      typeof payload.context === "string"
+        ? payload.context
+        : JSON.stringify(payload.context || {}),
+    );
+  }
 
   if (toolSession?.id) {
     formData.append("session_id", toolSession.id);
@@ -997,12 +1111,26 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
   );
 
   const remote = response.data || {};
-  const assistantText =
+  let assistantText =
     typeof remote?.response === "string"
       ? remote.response
       : remote?.messages?.[remote.messages.length - 1]?.content ||
         remote?.data?.response ||
         "";
+
+  if (isAuditLensChat && auditChatLanguage && assistantText) {
+    const translated = await maybeTranslateAuditMarkdown(
+      String(assistantText),
+      auditChatLanguage,
+    );
+    if (translated.translated) assistantText = translated.text;
+  } else if (isBenchmarkChat && benchmarkChatLanguage && assistantText) {
+    const translated = await maybeTranslateBenchmarkMarkdown(
+      String(assistantText),
+      benchmarkChatLanguage,
+    );
+    if (translated.translated) assistantText = translated.text;
+  }
 
   if (userId && toolSession && assistantText) {
     await prisma.chatMessage.create({
@@ -1036,6 +1164,24 @@ const simpleChat = async (userId: string | undefined, payload: any = {}) => {
 
   return {
     ...remote,
+    ...(isAuditLensChat
+      ? {
+          response: assistantText || remote?.response,
+          messages: assistantText
+            ? [{ role: "assistant", content: assistantText }]
+            : remote?.messages,
+          language: auditChatLanguage,
+        }
+      : {}),
+    ...(isBenchmarkChat
+      ? {
+          response: assistantText || remote?.response,
+          messages: assistantText
+            ? [{ role: "assistant", content: assistantText }]
+            : remote?.messages,
+          language: benchmarkChatLanguage,
+        }
+      : {}),
     session_id: toolSession?.id || remote?.session_id || null,
     purpose: isAuditLensChat
       ? "audit_lens"
@@ -1809,12 +1955,19 @@ const chat = async (userId: string, payload: any = {}) => {
               ? "NOTE: The selected ISO standard PDF is attached. Use the attached PDF content for the selected standard/clause across the full document. Only say the source is insufficient if the PDF truly lacks the requested topic."
               : "";
 
+    const libraryLanguage = resolveLibraryChatAiLanguage({
+      ...payload,
+      context: finalContext,
+    });
+    finalContext._language = libraryLanguage;
+
     const brief = [
       LIBRARY_BRIEF_HEADER,
       `SELECTED STANDARD: ${standardTitle}`,
       clauseForBrief ? `CLAUSE FOCUS: ${clauseForBrief}` : "",
       sourcesList ? `Sources to prefer: ${sourcesList}` : "",
       inventoryInstructions || taskInstructions,
+      buildLibraryChatLocaleOutputInstructions(libraryLanguage),
       promptExcerpt
         ? willAttachPdf
           ? `Focus excerpt from the selected standard (aid only — full PDF is attached):\n${promptExcerpt}`
@@ -1871,32 +2024,53 @@ const chat = async (userId: string, payload: any = {}) => {
           : [],
     });
 
+    const libraryLang =
+      String(finalContext._language || "").trim() ||
+      resolveLibraryChatAiLanguage({ ...payload, context: finalContext });
+    const libraryInstructionBase =
+      libraryTask === "exam_questions"
+        ? `Generate ${studioQuestionCount} difficult exam-style questions grounded ONLY in ${standardTitle} and the provided source material. Cover different requirement themes across the standard. No open-ended coaching prompts. No invented clauses. Never use internal system terminology.`
+        : libraryTask === "quiz"
+          ? `Generate ${studioQuestionCount} multiple-choice quiz questions grounded ONLY in ${standardTitle}. Unique questions only. Never use internal system terminology.`
+          : libraryTask === "starter_questions"
+            ? `Generate ${LIBRARY_STARTER_QUESTION_COUNT} short open-ended exploration questions (max ~2 lines each) about what a learner should understand in ${standardTitle}. NotebookLM-style study chips. No long auditor exam scenarios. No invented clauses. Never use internal system terminology.`
+            : pdfAttached
+              ? inventoryMode
+                ? `Answer as an ISO consultant for ${standardTitle}. The full selected ISO PDF is attached — use the entire document (all clauses/pages), not only any focus excerpt. List documented information / maintain vs retain only when supported by the attached standard. Prefer clause references. Do not invent items. Never use internal system terminology.`
+                : `Answer as an ISO consultant using the attached selected ISO PDF (full document). Answer the user's specific question using relevant content from ANY clause/page. Focus excerpts are aids only. Do not invent clauses or substitute editions. Only say the source is insufficient if the attached PDF truly lacks the topic. Never use internal system terminology.`
+              : hasIsoExcerpt
+                ? "Answer as an ISO consultant using the SELECTED STANDARD source material below. Answer the user's specific question. Do not invent clauses or substitute editions. Do not claim the source is insufficient when source material from the selected standard is provided. Never use internal system terminology."
+                : "Answer as an ISO consultant using the selected ISO standard and any attached ISO document. Do not invent clauses or substitute editions. If evidence is missing, say the available source material is insufficient. Never use internal system terminology.";
+
     remoteContext = {
       isoStandardId: finalContext.isoStandardId || undefined,
       purpose: "library_standards",
+      language: libraryLang,
       ...(clauseForBrief ? { clause: clauseForBrief } : {}),
-      instruction:
-        libraryTask === "exam_questions"
-          ? `Generate ${studioQuestionCount} difficult exam-style questions grounded ONLY in ${standardTitle} and the provided source material. Cover different requirement themes across the standard. No open-ended coaching prompts. No invented clauses. Never use internal system terminology.`
-          : libraryTask === "quiz"
-            ? `Generate ${studioQuestionCount} multiple-choice quiz questions grounded ONLY in ${standardTitle}. Unique questions only. Never use internal system terminology.`
-          : libraryTask === "starter_questions"
-          ? `Generate ${LIBRARY_STARTER_QUESTION_COUNT} short open-ended exploration questions (max ~2 lines each) about what a learner should understand in ${standardTitle}. NotebookLM-style study chips. No long auditor exam scenarios. No invented clauses. Never use internal system terminology.`
-          : pdfAttached
-            ? inventoryMode
-              ? `Answer as an ISO consultant for ${standardTitle}. The full selected ISO PDF is attached — use the entire document (all clauses/pages), not only any focus excerpt. List documented information / maintain vs retain only when supported by the attached standard. Prefer clause references. Do not invent items. Never use internal system terminology.`
-              : `Answer as an ISO consultant using the attached selected ISO PDF (full document). Answer the user's specific question using relevant content from ANY clause/page. Focus excerpts are aids only. Do not invent clauses or substitute editions. Only say the source is insufficient if the attached PDF truly lacks the topic. Never use internal system terminology.`
-            : hasIsoExcerpt
-              ? "Answer as an ISO consultant using the SELECTED STANDARD source material below. Answer the user's specific question. Do not invent clauses or substitute editions. Do not claim the source is insufficient when source material from the selected standard is provided. Never use internal system terminology."
-              : "Answer as an ISO consultant using the selected ISO standard and any attached ISO document. Do not invent clauses or substitute editions. If evidence is missing, say the available source material is insufficient. Never use internal system terminology.",
+      instruction: [
+        libraryInstructionBase,
+        buildLibraryChatLocaleInstruction(libraryLang),
+        buildLibraryChatLocaleOutputInstructions(libraryLang),
+      ].join("\n"),
     };
   }
 
   // 🔥 4. prepare AI payload — always forward DB session to remote /chat for follow-ups
+  const libraryPayloadLanguage =
+    finalContext?.purpose === "library_standards"
+      ? String(finalContext._language || "").trim() ||
+        resolveLibraryChatAiLanguage({ ...payload, context: finalContext })
+      : String(payload.language || "").trim();
   const finalPayload = {
     ...payload,
     context: remoteContext,
     session_id: session?.id || payload.session_id || undefined,
+    ...(libraryPayloadLanguage
+      ? {
+          language: libraryPayloadLanguage,
+          locale: payload.locale || undefined,
+        }
+      : {}),
   };
 
   // Library: attach full PDF when attachMode is full_pdf (chat/study tools).
@@ -2115,6 +2289,18 @@ const chat = async (userId: string, payload: any = {}) => {
     aiResponse.sources = merged.slice(0, 8);
   }
 
+  // Phase 3C-4: Library Chat locale fallback (prose only — citations untouched)
+  if (
+    finalContext?.purpose === "library_standards" &&
+    libraryPayloadLanguage
+  ) {
+    aiResponse = await applyLibraryChatLocaleFallback(
+      aiResponse || {},
+      libraryPayloadLanguage,
+    );
+    aiResponse.language = libraryPayloadLanguage;
+  }
+
   // 🔥 6. ONLY logged user → save messages (never persist starter chip generation as a chat)
   const tSave = Date.now();
   if (userId && session && !skipSessionPersistence) {
@@ -2165,6 +2351,9 @@ const chat = async (userId: string, payload: any = {}) => {
   return {
     ...aiResponse,
     session_id: session?.id || null, // 🔥 guest হলে null
+    ...(finalContext?.purpose === "library_standards" && libraryPayloadLanguage
+      ? { language: libraryPayloadLanguage }
+      : {}),
   };
 };
 
@@ -2183,6 +2372,11 @@ const generateFlashcards = async (userId: string | undefined, payload: any) => {
   } else {
     finalContext = context || {};
   }
+
+  const flashLanguage = resolveLibraryChatAiLanguage({
+    ...payload,
+    context: finalContext,
+  });
 
   const isoStandardId = finalContext?.isoStandardId;
   let iso: { id: string; title: string; fileUrl: string | null } | null = null;
@@ -2206,7 +2400,12 @@ const generateFlashcards = async (userId: string | undefined, payload: any) => {
     finalContext.isoStandard = { title: iso.title };
     finalContext.available_sources = buildLibraryAvailableSources(iso.title);
   }
-  finalContext.instruction = LIBRARY_FLASHCARD_INSTRUCTION;
+  finalContext.instruction = [
+    LIBRARY_FLASHCARD_INSTRUCTION,
+    buildLibraryChatLocaleInstruction(flashLanguage),
+    buildLibraryChatLocaleOutputInstructions(flashLanguage),
+  ].join("\n");
+  finalContext.language = flashLanguage;
 
   let session = null;
 
@@ -2265,22 +2464,27 @@ const generateFlashcards = async (userId: string | undefined, payload: any) => {
     JSON.stringify({
       ...finalContext,
       purpose: "library_standards",
+      language: flashLanguage,
       isoStandardId: isoStandardId || undefined,
-      instruction: LIBRARY_FLASHCARD_INSTRUCTION,
+      instruction: finalContext.instruction,
     }),
   );
+  formData.append("language", flashLanguage);
+  if (payload.locale) formData.append("locale", String(payload.locale));
   formData.append("num_cards", numCards);
   formData.append("difficulty", difficulty);
   formData.append(
     "messages",
     [
       LIBRARY_FLASHCARD_INSTRUCTION,
+      buildLibraryChatLocaleOutputInstructions(flashLanguage),
       iso?.title ? `SELECTED STANDARD: ${iso.title}` : "",
       buildLibraryTaskInstructions("flashcards", iso?.title || "the selected ISO standard"),
       relatedDoc.excerpt
         ? `Related reference material:\n${relatedDoc.excerpt.slice(0, 1000)}`
         : "",
       `Generate ${numCards} ${difficulty} flashcards grounded in the attached standard PDF.`,
+      `Write flashcard fronts/backs in ${flashLanguage}. Keep clause identifiers and source titles in original form.`,
       "Front = exam-style question; Back = concise answer; put clause/requirement in back.title only when supported by sources.",
     ]
       .filter(Boolean)
@@ -2392,6 +2596,13 @@ const callAI = async (payload: any = {}) => {
       ? payload.context
       : JSON.stringify(payload.context || {}),
   );
+
+  // Forward locale when callers provide it (Ask AI / Library / Navigator chat).
+  // Does not invent a default here — empty means upstream keeps prior behaviour.
+  const language = String(payload.language || "").trim();
+  const locale = String(payload.locale || "").trim();
+  if (language) formData.append("language", language);
+  if (locale) formData.append("locale", locale);
 
   if (payload.session_id) {
     formData.append("session_id", payload.session_id);
@@ -2531,13 +2742,18 @@ const mapAiProxyError = (error: any, fallbackMessage: string) => {
 const getAuditContext = async (payload: any = {}) => {
   try {
     const sourceText = String(payload?.text || payload?.url || "").trim();
+    const language = resolveAiLanguage(payload);
 
     // Ask the external AI for both individual ISO options and IMS when relevant
     const aiPayload = {
       ...payload,
+      language,
       prefer_integrated_management_systems: true,
-      context_instruction:
+      context_instruction: [
         'Return BOTH: (1) separate options for each relevant individual ISO standard as their own criteria, AND (2) when Integrated Management Systems / multiple standards are relevant, also include one option whose criteria is explicitly labeled "Integrated Management Systems" listing those standards together. Keep individual ISO options — do not replace them with only an IMS option. Prefer the latest published edition year for each ISO family when known (do not default every option to 2015). For EVERY option include: criteria, scope, objective, AND a detailed description (2–4 sentences) of what is being audited, aligned to the user-provided organization text/url when present. Descriptions must be informative enough that an auditor understands the audit focus without guessing.',
+        buildAuditLensLocaleOutputInstructions(language),
+        `Write each option description in ${language}. Keep criteria/standard identifiers, edition years, and machine-readable fields in their original form.`,
+      ].join("\n"),
     };
 
     const response = await axios.post(
@@ -2555,16 +2771,20 @@ const getAuditContext = async (payload: any = {}) => {
       sourceText,
     );
 
+    let result: any;
     try {
       const library = await prisma.iSOStandard.findMany({
         where: { status: "ACTIVE" },
         select: { title: true },
         take: 200,
       });
-      return applyLatestLibraryEditionsToPayload(withIms, library);
+      result = applyLatestLibraryEditionsToPayload(withIms, library);
     } catch {
-      return withIms;
+      result = withIms;
     }
+
+    const localized = await applyAuditLensLocaleFallback(result, language);
+    return { ...localized, language };
   } catch (error: any) {
     throw mapAiProxyError(error, "Audit context generation");
   }
@@ -2685,6 +2905,8 @@ const getAuditStep = async (payload: any = {}) => {
   }
   mark("grounding", tGround);
 
+  const language = resolveAiLanguage(payload);
+
   // Case Study overlaps /audit-lens/step — started AFTER grounding so it can use excerpts
   const casePromise = generateAuditCaseStudyViaChat({
     stepNumber,
@@ -2694,6 +2916,7 @@ const getAuditStep = async (payload: any = {}) => {
     groundingExcerpt: groundingExcerpt || undefined,
     guidelineExcerpt: guidelineExcerpt || undefined,
     standardTitle: groundingStandardTitle || undefined,
+    language,
   }).catch((err: any) => {
     console.warn(
       "[AuditLens] Case Study /chat fill failed:",
@@ -2702,7 +2925,6 @@ const getAuditStep = async (payload: any = {}) => {
     return "";
   });
 
-  const language = resolveAiLanguage(payload);
   const generation_instructions = buildAuditStepInstructions({
     stepNumber,
     stepTitle,
@@ -2724,6 +2946,7 @@ const getAuditStep = async (payload: any = {}) => {
     standardTitle: groundingStandardTitle || undefined,
     standardId: groundingStandardId || undefined,
     guidelineTitle: guidelineTitle || undefined,
+    language,
   });
 
   const aiPayload: Record<string, unknown> = {
@@ -2841,9 +3064,11 @@ const getAuditStep = async (payload: any = {}) => {
   }
 
   mark("total", t0);
+  const localized = await applyAuditLensLocaleFallback(normalized, language);
   return {
-    ...normalized,
+    ...localized,
     stepNumber,
+    language,
   };
 };
 
@@ -2859,6 +3084,7 @@ const generateAuditCaseStudyViaChat = async (params: {
   groundingExcerpt?: string;
   guidelineExcerpt?: string;
   standardTitle?: string;
+  language?: string;
 }): Promise<string> => {
   const ctx = params.lockedContext || {};
   const org =
@@ -2874,6 +3100,7 @@ const generateAuditCaseStudyViaChat = async (params: {
   const scope = ctx.scope || "the defined audit scope";
   const isoGround = (params.groundingExcerpt || "").trim().slice(0, 1800);
   const guideGround = (params.guidelineExcerpt || "").trim().slice(0, 900);
+  const language = resolveAiLanguage({ language: params.language });
 
   const prompt = [
     `Write an educational Demonstrated Case Study for Audit Lens step ${params.stepNumber}: ${params.stepTitle} (${params.stage}).`,
@@ -2891,12 +3118,15 @@ const generateAuditCaseStudyViaChat = async (params: {
     "### How the Requirement Is Applied",
     "### What the Auditor Would Document",
     "Keep it educational and clearly hypothetical. Do not claim real interviews, inspections, or compliance outcomes about the user's organization.",
+    buildAuditLensLocaleOutputInstructions(language),
+    `Write the case-study narrative in ${language}. Keep required English headings. Preserve ISO identifiers and clause references.`,
   ]
     .filter(Boolean)
     .join("\n");
 
   const formData = new FormData();
   formData.append("messages", prompt);
+  formData.append("language", language);
   formData.append(
     "context",
     JSON.stringify({
@@ -2906,6 +3136,8 @@ const generateAuditCaseStudyViaChat = async (params: {
       stage: params.stage,
       standard_title: params.standardTitle || undefined,
       has_iso_grounding: Boolean(isoGround),
+      language,
+      instruction: buildAuditLensChatLocaleInstruction(language),
     }),
   );
 
@@ -2918,7 +3150,7 @@ const generateAuditCaseStudyViaChat = async (params: {
     },
   );
   const data = response.data;
-  return String(
+  let text = String(
     data?.response ||
       data?.reply ||
       data?.message ||
@@ -2928,6 +3160,9 @@ const generateAuditCaseStudyViaChat = async (params: {
       data?.data?.content ||
       "",
   ).trim();
+  const translated = await maybeTranslateAuditMarkdown(text, language);
+  if (translated.translated) text = translated.text;
+  return text;
 };
 
 const resolveBenchmarkLibraryTarget = async (payload: any = {}) => {
@@ -2984,27 +3219,35 @@ const resolveBenchmarkLibraryTarget = async (payload: any = {}) => {
     }
   }
 
+  const language = resolveBenchmarkAiLanguage(payload);
+  const baseInstruction = [
+    "Benchmark the uploaded protocol / document against the LATEST ACTIVE ISO Library edition of the target standard.",
+    "Do NOT use obsolete edition years when a newer Library edition exists.",
+    "Primary purpose: identify gaps, opportunities for improvement (OFIs), and areas of common non-conformities.",
+    "Return clear identified_gaps, recommendations framed as OFIs, and call out common NC themes.",
+    libraryExcerpt
+      ? "Use the attached ISO Library grounding excerpt as authoritative clause context."
+      : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return {
     target_standard: standardTitle || rawTarget,
     isoStandardId,
     libraryExcerpt,
-    context_instruction: [
-      "Benchmark the uploaded protocol / document against the LATEST ACTIVE ISO Library edition of the target standard.",
-      "Do NOT use obsolete edition years when a newer Library edition exists.",
-      "Primary purpose: identify gaps, opportunities for improvement (OFIs), and areas of common non-conformities.",
-      "Return clear identified_gaps, recommendations framed as OFIs, and call out common NC themes.",
-      libraryExcerpt
-        ? "Use the attached ISO Library grounding excerpt as authoritative clause context."
-        : "",
-    ]
-      .filter(Boolean)
-      .join(" "),
+    language,
+    context_instruction: appendBenchmarkLanguageToInstruction(
+      baseInstruction,
+      language,
+    ),
   };
 };
 
 const analyzeBenchmarkFile = async (file: any, payload: any = {}) => {
   const formData = new FormData();
   const resolved = await resolveBenchmarkLibraryTarget(payload);
+  const language = resolved.language || resolveBenchmarkAiLanguage(payload);
 
   formData.append("file", file.buffer, file.originalname);
   formData.append("improvement_goal", payload.improvement_goal);
@@ -3012,6 +3255,10 @@ const analyzeBenchmarkFile = async (file: any, payload: any = {}) => {
   formData.append("document_type", payload.document_type || "Unknown");
   formData.append("department", payload.department || "");
   formData.append("context_instruction", resolved.context_instruction);
+  formData.append("language", language);
+  if (payload.locale) {
+    formData.append("locale", String(payload.locale));
+  }
   if (resolved.isoStandardId) {
     formData.append("isoStandardId", resolved.isoStandardId);
   }
@@ -3027,26 +3274,31 @@ const analyzeBenchmarkFile = async (file: any, payload: any = {}) => {
     },
   );
 
-  const data = response.data || {};
+  let data = response.data || {};
   if (data?.data && typeof data.data === "object") {
     data.data.standard_analyzed =
       data.data.standard_analyzed || resolved.target_standard;
     data.data.isoStandardId = resolved.isoStandardId || data.data.isoStandardId;
+    data.data.language = language;
   } else if (typeof data === "object") {
     data.standard_analyzed = data.standard_analyzed || resolved.target_standard;
     data.isoStandardId = resolved.isoStandardId || data.isoStandardId;
+    data.language = language;
   }
+  data = await applyBenchmarkLocaleFallback(data, language);
   return data;
 };
 
 const analyzeBenchmarkText = async (payload: any = {}) => {
   const resolved = await resolveBenchmarkLibraryTarget(payload);
+  const language = resolved.language || resolveBenchmarkAiLanguage(payload);
   const body = {
     ...payload,
     target_standard: resolved.target_standard,
     isoStandardId: resolved.isoStandardId,
     context_instruction: resolved.context_instruction,
     iso_library_excerpt: resolved.libraryExcerpt || undefined,
+    language,
   };
 
   const response = await axios.post(
@@ -3054,15 +3306,18 @@ const analyzeBenchmarkText = async (payload: any = {}) => {
     body,
   );
 
-  const data = response.data || {};
+  let data = response.data || {};
   if (data?.data && typeof data.data === "object") {
     data.data.standard_analyzed =
       data.data.standard_analyzed || resolved.target_standard;
     data.data.isoStandardId = resolved.isoStandardId || data.data.isoStandardId;
+    data.data.language = language;
   } else if (typeof data === "object") {
     data.standard_analyzed = data.standard_analyzed || resolved.target_standard;
     data.isoStandardId = resolved.isoStandardId || data.isoStandardId;
+    data.language = language;
   }
+  data = await applyBenchmarkLocaleFallback(data, language);
   return data;
 };
 
@@ -3096,7 +3351,12 @@ const buildContextFallbackTextFromUrl = (urlString: string): string => {
   }
 };
 
-const postContextGenerator = async (body: { text?: string; url?: string }) => {
+const postContextGenerator = async (body: {
+  text?: string;
+  url?: string;
+  language?: string;
+  locale?: string;
+}) => {
   const response = await axios.post(
     `${process.env.AI_BASE_URL}/discovery/context-generator`,
     body,
@@ -3119,7 +3379,12 @@ const generateContext = async (payload: any = {}) => {
     rawUrl = `https://${rawUrl}`;
   }
 
-  const body: { text?: string; url?: string } = {};
+  const body: {
+    text?: string;
+    url?: string;
+    language?: string;
+    locale?: string;
+  } = {};
   if (rawUrl) {
     try {
       // eslint-disable-next-line no-new
@@ -3138,6 +3403,16 @@ const generateContext = async (payload: any = {}) => {
       httpStatus.BAD_REQUEST,
       "Provide either organization text or a website URL to analyze.",
     );
+  }
+
+  // Phase 3C-1: forward resolved language when present (Navigator sends purpose + locale).
+  // Does not change response schema. Shared with other callers that already send language.
+  const contextLanguage = resolveAiLanguage(payload);
+  if (contextLanguage) {
+    body.language = contextLanguage;
+  }
+  if (payload?.locale) {
+    body.locale = String(payload.locale);
   }
 
   try {
@@ -3360,21 +3635,29 @@ const getBenchmarkAISuggestions = async (
   file?: Express.Multer.File,
 ) => {
   const formData = new FormData();
+  const language = resolveBenchmarkAiLanguage(payload);
 
   // 🔥 category
   formData.append("category", payload.category);
   formData.append(
     "context_instruction",
-    [
-      "Suggest ISO standards grounded in the uploaded protocol / organization category.",
-      "For each suggestion include: standard, title, relevance, documents, records, improvements,",
-      "AND opportunities_for_improvement (array of concrete OFIs),",
-      "AND common_nonconformities (array of typical NC themes for this standard/protocol),",
-      "AND potential_gaps (array of likely conformity gaps to investigate).",
-      "Purpose: help identify gaps and areas of common non-conformities before full benchmark analysis.",
-      "Prefer latest published edition years for each ISO family.",
-    ].join(" "),
+    appendBenchmarkLanguageToInstruction(
+      [
+        "Suggest ISO standards grounded in the uploaded protocol / organization category.",
+        "For each suggestion include: standard, title, relevance, documents, records, improvements,",
+        "AND opportunities_for_improvement (array of concrete OFIs),",
+        "AND common_nonconformities (array of typical NC themes for this standard/protocol),",
+        "AND potential_gaps (array of likely conformity gaps to investigate).",
+        "Purpose: help identify gaps and areas of common non-conformities before full benchmark analysis.",
+        "Prefer latest published edition years for each ISO family.",
+      ].join(" "),
+      language,
+    ),
   );
+  formData.append("language", language);
+  if (payload.locale) {
+    formData.append("locale", String(payload.locale));
+  }
 
   // 🔥 optional file
   if (file) {
@@ -3444,17 +3727,25 @@ const getBenchmarkAISuggestions = async (
       });
     }
 
+    let result: any;
     if (remapped?.suggestions) {
       remapped.suggestions = enriched;
-      return remapped;
-    }
-    if (remapped?.data?.suggestions) {
+      result = remapped;
+    } else if (remapped?.data?.suggestions) {
       remapped.data.suggestions = enriched;
-      return remapped;
+      result = remapped;
+    } else {
+      result = { success: true, data: { suggestions: enriched } };
     }
-    return { success: true, data: { suggestions: enriched } };
+    result = await applyBenchmarkLocaleFallback(result, language);
+    if (result?.data && typeof result.data === "object") {
+      result.data.language = language;
+    } else if (result && typeof result === "object") {
+      result.language = language;
+    }
+    return result;
   } catch {
-    return response.data;
+    return applyBenchmarkLocaleFallback(response.data || {}, language);
   }
 };
 
@@ -3485,6 +3776,10 @@ const generateFollowup = async (payload: any = {}) => {
   // Prefer grounded Library chat when a standard id is available
   if (isoStandardId && /^[a-fA-F0-9]{24}$/.test(isoStandardId)) {
     try {
+      const followupLanguage = resolveLibraryChatAiLanguage({
+        ...payload,
+        context,
+      });
       const grounded = await chat("", {
         messages: [
           "Generate exactly 5 short open-ended follow-up questions for this ISO standard.",
@@ -3492,10 +3787,13 @@ const generateFollowup = async (payload: any = {}) => {
           "Do NOT generate long auditor exam scenarios or personal-organization coaching.",
           "Return only a numbered list of 5 questions.",
         ].join(" "),
+        language: followupLanguage,
+        locale: payload.locale,
         context: {
           purpose: "library_standards",
           isoStandardId,
           library_task: "starter_questions",
+          language: followupLanguage,
         },
       });
       const qs = parseGeneratedStarterQuestions(

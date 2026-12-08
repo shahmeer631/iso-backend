@@ -34,7 +34,11 @@ const getLessonsByCourse = async (courseId: string) => {
     },
     include: {
       video: true,
-      quizzes: true,
+      quizzes: {
+        include: {
+          questions: true,
+        },
+      },
     },
   });
 

@@ -8,6 +8,11 @@ import {
   assertCanAccessLessonContent,
   canAccessLessonContent,
 } from "../../../helpars/academyLessonAccess";
+import {
+  localizeLessonRecord,
+  readAcademyLocale,
+} from "../../../helpars/contentLocalization";
+import { DEFAULT_LOCALE } from "../../../helpars/locales";
 
 const createLesson = catchAsync(async (req, res) => {
   const result = await LessonService.createLesson(req.body);
@@ -26,23 +31,41 @@ const getLessonsByCourse = catchAsync(async (req, res) => {
 
   const result = await LessonService.getLessonsByCourse(courseId);
   const secured = await applyAcademyLessonAccessToLessonList(result, userId);
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? secured
+      : await Promise.all(
+          (secured || []).map((lesson: any) =>
+            localizeLessonRecord(lesson, locale),
+          ),
+        );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Lessons retrieved successfully",
-    data: secured,
+    data,
   });
 });
 
 const getAllLessons = catchAsync(async (req, res) => {
   const result = await LessonService.getAllLessons();
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? result
+      : await Promise.all(
+          (result || []).map((lesson: any) =>
+            localizeLessonRecord(lesson, locale),
+          ),
+        );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Lessons retrieved successfully",
-    data: result,
+    data,
   });
 });
 
@@ -70,11 +93,17 @@ const getSingleLesson = catchAsync(async (req, res) => {
     freeAccessRank: decision.rank,
   };
 
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? payload
+      : await localizeLessonRecord(payload as any, locale);
+
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Lesson retrieved successfully",
-    data: payload,
+    data,
   });
 });
 

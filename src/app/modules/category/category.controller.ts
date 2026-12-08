@@ -2,6 +2,11 @@ import httpStatus from "http-status";
 import { CategoryService } from "./category.service";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
+import {
+  localizeCategoryRecord,
+  readAcademyLocale,
+} from "../../../helpars/contentLocalization";
+import { DEFAULT_LOCALE } from "../../../helpars/locales";
 
 const createCategory = catchAsync(async (req, res) => {
   const result = await CategoryService.createCategory(req.body);
@@ -16,12 +21,21 @@ const createCategory = catchAsync(async (req, res) => {
 
 const getCategories = catchAsync(async (req, res) => {
   const result = await CategoryService.getCategories();
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? result
+      : await Promise.all(
+          (result || []).map((category: any) =>
+            localizeCategoryRecord(category, locale),
+          ),
+        );
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Categories retrieved successfully",
-    data: result,
+    data,
   });
 });
 

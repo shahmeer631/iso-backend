@@ -4,6 +4,12 @@ import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import ApiError from "../../../errors/ApiErrors";
 import { applyAcademyLessonAccessToCourse } from "../../../helpars/academyLessonAccess";
+import {
+  localizeCourseDetailTree,
+  localizeCourseRecord,
+  readAcademyLocale,
+} from "../../../helpars/contentLocalization";
+import { DEFAULT_LOCALE } from "../../../helpars/locales";
 
 const createCourse = catchAsync(async (req, res) => {
   const result = await CourseService.createCourse(req.body);
@@ -18,14 +24,9 @@ const createCourse = catchAsync(async (req, res) => {
 
 const getCourses = catchAsync(async (req, res) => {
   const result = await CourseService.getCourses(req.query);
-  const locale = String(
-    req.query.locale || req.headers["x-locale"] || "en",
-  );
+  const locale = readAcademyLocale(req);
   let data = result.data;
-  if (locale && locale !== "en" && Array.isArray(data)) {
-    const { localizeCourseRecord } = await import(
-      "../../../helpars/contentLocalization"
-    );
+  if (locale !== DEFAULT_LOCALE && Array.isArray(data)) {
     data = await Promise.all(
       data.map((course: any) => localizeCourseRecord(course, locale)),
     );
@@ -42,12 +43,19 @@ const getCourses = catchAsync(async (req, res) => {
 
 const getAllCoursesName = catchAsync(async (req, res) => {
   const result = await CourseService.getAllCoursesName();
+  const locale = readAcademyLocale(req);
+  let data = result;
+  if (locale !== DEFAULT_LOCALE && Array.isArray(data)) {
+    data = await Promise.all(
+      data.map((course: any) => localizeCourseRecord(course, locale)),
+    );
+  }
 
   sendResponse(res, {
     statusCode: httpStatus.OK,
     success: true,
     message: "Courses retrieved successfully",
-    data: result,
+    data,
   });
 });
 
@@ -60,24 +68,11 @@ const getSingleCourse = catchAsync(async (req, res) => {
   }
 
   const secured = await applyAcademyLessonAccessToCourse(result, userId);
-  const locale = String(
-    req.query.locale || req.headers["x-locale"] || "en",
-  );
-  let data: any = secured;
-  if (locale && locale !== "en") {
-    const {
-      localizeCourseRecord,
-      localizeLessonRecord,
-    } = await import("../../../helpars/contentLocalization");
-    data = await localizeCourseRecord(secured as any, locale);
-    if (Array.isArray(data?.lessons)) {
-      data.lessons = await Promise.all(
-        data.lessons.map((lesson: any) =>
-          localizeLessonRecord(lesson, locale),
-        ),
-      );
-    }
-  }
+  const locale = readAcademyLocale(req);
+  const data =
+    locale === DEFAULT_LOCALE
+      ? secured
+      : await localizeCourseDetailTree(secured as any, locale);
 
   sendResponse(res, {
     statusCode: 200,
