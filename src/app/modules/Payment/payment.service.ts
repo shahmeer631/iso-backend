@@ -14,6 +14,10 @@ import {
 } from "../LifetimeDeal/lifetimeEntitlement";
 import type { LtdTier } from "../LifetimeDeal/lifetime.constants";
 import { maxTier } from "../LifetimeDeal/promotion.state";
+import {
+  autoEnrollPublishedCourses,
+  planIncludesCourses,
+} from "../../../helpars/autoEnrollCourses";
 
 const couponService = new CouponService();
 
@@ -827,6 +831,12 @@ async function handleSubscriptionInvoicePaid(invoice: any) {
             }
           }
         }
+      }
+
+      // 7. Auto-enroll published Academy courses when plan includes COURSES
+      // (My Courses + progress APIs are enrollment-backed).
+      if (planIncludesCourses(plan.features)) {
+        await autoEnrollPublishedCourses(tx, user.id);
       }
     } else {
       console.log("ℹ️ $0 trial invoice processed. Access pending valid payment method via setup_intent.succeeded.");

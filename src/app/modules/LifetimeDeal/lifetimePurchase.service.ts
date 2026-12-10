@@ -12,6 +12,10 @@ import {
 } from "./lifetimeEntitlement";
 import type { LtdTier } from "./lifetime.constants";
 import { validateLtdPurchaseIntent } from "./lifetimeValidation.service";
+import {
+  autoEnrollPublishedCourses,
+  planIncludesCourses,
+} from "../../../helpars/autoEnrollCourses";
 
 /**
  * Create a PENDING lifetime purchase record.
@@ -176,11 +180,23 @@ const activateLifetimeEntitlement = async (raw: unknown) => {
         where: { lifetimePurchaseId: purchase.id },
       }));
     if (existing) {
+      // Idempotent re-entry: still backfill missing course enrollments so
+      // paid buyers are never stuck with UserAccess but empty My Courses.
+      const planForEnroll = await prisma.plan.findUnique({
+        where: { id: data.planId },
+        select: { features: true },
+      });
+      let enrolledCount = 0;
+      if (planIncludesCourses(planForEnroll?.features)) {
+        enrolledCount = await prisma.$transaction((tx) =>
+          autoEnrollPublishedCourses(tx, purchase.userId),
+        );
+      }
       return {
         purchase,
         userAccess: existing,
         created: false,
-        enrolledCount: 0,
+        enrolledCount,
       };
     }
   }
@@ -202,11 +218,15 @@ const activateLifetimeEntitlement = async (raw: unknown) => {
       const existingPurchase = await tx.lifetimePurchase.findUniqueOrThrow({
         where: { id: purchase.id },
       });
+      let enrolledCount = 0;
+      if (planIncludesCourses(plan.features)) {
+        enrolledCount = await autoEnrollPublishedCourses(tx, purchase.userId);
+      }
       return {
         purchase: existingPurchase,
         userAccess: already,
         created: false as const,
-        enrolledCount: 0,
+        enrolledCount,
       };
     }
 
@@ -296,9 +316,8 @@ const activateLifetimeEntitlement = async (raw: unknown) => {
 
     // Immediate course access: auto-enroll into published Academy courses when
     // the LTD plan includes COURSES (Pro/Ultra). Users were stuck at 0 enrollments.
-    const planFeatures = (plan.features || []).map((f) => f.toUpperCase());
     let enrolledCount = 0;
-    if (planFeatures.includes("COURSES")) {
+    if (planIncludesCourses(plan.features)) {
       enrolledCount = await autoEnrollPublishedCourses(tx, purchase.userId);
     }
 
@@ -342,44 +361,6 @@ const activateLifetimeEntitlement = async (raw: unknown) => {
 
   return result;
 };
-
-type DbClient = {
-  course: typeof prisma.course;
-  enrollment: typeof prisma.enrollment;
-  user: typeof prisma.user;
-};
-
-/** Enroll user in every PUBLISHED course they don't already have. */
-async function autoEnrollPublishedCourses(tx: DbClient, userId: string) {
-  const courses = await tx.course.findMany({
-    where: { status: "PUBLISHED" },
-    select: { id: true },
-  });
-  if (courses.length === 0) return 0;
-
-  const existing = await tx.enrollment.findMany({
-    where: { userId },
-    select: { courseId: true },
-  });
-  const have = new Set(existing.map((e) => e.courseId));
-  const missing = courses.filter((c) => !have.has(c.id));
-  if (missing.length === 0) return 0;
-
-  // Mongo Prisma: create one-by-one for reliable ObjectId handling
-  for (const course of missing) {
-    await tx.enrollment.create({
-      data: { userId, courseId: course.id },
-    });
-  }
-
-  const enrollmentsCount = await tx.enrollment.count({ where: { userId } });
-  await tx.user.update({
-    where: { id: userId },
-    data: { enrollmentsCount },
-  });
-
-  return missing.length;
-}
 
 /**
  * Repair already-paid LTD buyers: Payment row + SUBSCRIBED + course enrollments.
@@ -493,8 +474,7 @@ const reconcileSucceededLifetimePurchases = async () => {
         summary.subscribedUpdated += 1;
       }
 
-      const features = (plan.features || []).map((f) => f.toUpperCase());
-      if (features.includes("COURSES")) {
+      if (planIncludesCourses(plan.features)) {
         const enrolled = await prisma.$transaction((tx) =>
           autoEnrollPublishedCourses(tx, purchase.userId),
         );

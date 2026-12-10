@@ -17,6 +17,14 @@ type LessonWithVideo = {
 const clampProgress = (value: number) =>
   Math.min(100, Math.max(0, Math.round(value)));
 
+/** Absolute Academy player URL on the marketing site (dashboard has no player). */
+const academyCourseHref = (courseId: string, lang = "en") => {
+  const base = (
+    process.env.FRONTEND_URL || "https://isobrain.ai"
+  ).replace(/\/+$/, "");
+  return `${base}/${lang}/academy/${encodeURIComponent(courseId)}`;
+};
+
 /**
  * Phase 2: Learning time = sum of ActivitySession.activeSeconds (heartbeat engine).
  * Do not mix catalog video durations into "time spent learning".
@@ -190,8 +198,8 @@ const getUserDashboard = async (userId: string) => {
         nextLessonId: nextIncomplete?.id || null,
         nextLesson:
           nextIncomplete?.title || nextIncomplete?.video?.title || null,
-        /** User Dashboard has no lesson player; deep-link to My Courses filtered by id. */
-        href: `/user/courses?courseId=${encodeURIComponent(course.id)}`,
+        /** Dashboard has no lesson player — open Academy player on the marketing site. */
+        href: academyCourseHref(course.id),
       });
     }
   }
