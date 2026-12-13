@@ -5,6 +5,10 @@ import {
   normalizeGroupPlanKeys,
   planKeyFromName,
 } from "./groupPlanKeys";
+import {
+  featuresInclude,
+  normalizePlanFeatures,
+} from "./planFeatures";
 
 export {
   GROUP_PLAN_KEYS,
@@ -74,7 +78,7 @@ export async function getEffectiveAccess(
   const groupPlans = new Set<GroupPlanKey>();
 
   for (const access of userAccesses) {
-    for (const f of access.plan.features) {
+    for (const f of normalizePlanFeatures(access.plan.features)) {
       featureSet.add(f);
     }
     const key = planKeyFromName(access.plan.name);
@@ -92,7 +96,7 @@ export async function getEffectiveAccess(
     for (const plan of activePlans) {
       const key = planKeyFromName(plan.name);
       if (key && groupPlans.has(key)) {
-        for (const f of plan.features) {
+        for (const f of normalizePlanFeatures(plan.features)) {
           featureSet.add(f);
         }
       }
@@ -128,12 +132,7 @@ export async function userHasFeatureAccess(
   const { features: effective } = await getEffectiveAccess(userId);
   if (effective.length === 0) return false;
 
-  const upper = effective.map((f) => f.toUpperCase());
-  const needed = (Array.isArray(features) ? features : [features]).map((f) =>
-    f.toUpperCase(),
-  );
-
-  return needed.some((f) => upper.includes(f));
+  return featuresInclude(effective, features);
 }
 
 export async function userHasPlanAccess(

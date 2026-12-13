@@ -2,11 +2,23 @@ import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import httpStatus from "http-status";
 import { getEffectiveAccess, userHasFeatureAccess } from "../../../helpars/effectiveAccess";
+import { ensurePublishedCourseEnrollments } from "../../../helpars/courseEntitlement";
 import {
   formatDurationLabel,
   sumVideoDurationsSeconds,
 } from "../../../helpars/learningDuration";
 import { ActivityService } from "../Activity/activity.service";
+
+function uniqueByCourseId<T extends { courseId: string }>(rows: T[]): T[] {
+  const seen = new Set<string>();
+  const unique: T[] = [];
+  for (const row of rows) {
+    if (!row.courseId || seen.has(row.courseId)) continue;
+    seen.add(row.courseId);
+    unique.push(row);
+  }
+  return unique;
+}
 
 type LessonWithVideo = {
   id: string;
@@ -120,24 +132,28 @@ const enrollCourse = async (userId: string, courseId: string) => {
 };
 
 const getUserDashboard = async (userId: string) => {
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId },
-    include: {
-      course: {
-        include: {
-          lessons: {
-            select: {
-              id: true,
-              title: true,
-              order: true,
-              video: { select: { duration: true, title: true } },
+  await ensurePublishedCourseEnrollments(userId);
+
+  const enrollments = uniqueByCourseId(
+    await prisma.enrollment.findMany({
+      where: { userId },
+      include: {
+        course: {
+          include: {
+            lessons: {
+              select: {
+                id: true,
+                title: true,
+                order: true,
+                video: { select: { duration: true, title: true } },
+              },
+              orderBy: { order: "asc" },
             },
-            orderBy: { order: "asc" },
           },
         },
       },
-    },
-  });
+    }),
+  );
 
   let totalCourses = enrollments.length;
   let completedCourses = 0;
@@ -263,20 +279,24 @@ const getUserDashboard = async (userId: string) => {
 };
 
 const getMyCourses = async (userId: string) => {
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId },
-    include: {
-      course: {
-        include: {
-          lessons: {
-            include: { video: { select: { duration: true } } },
-            orderBy: { order: "asc" },
+  await ensurePublishedCourseEnrollments(userId);
+
+  const enrollments = uniqueByCourseId(
+    await prisma.enrollment.findMany({
+      where: { userId },
+      include: {
+        course: {
+          include: {
+            lessons: {
+              include: { video: { select: { duration: true } } },
+              orderBy: { order: "asc" },
+            },
+            category: true,
           },
-          category: true,
         },
       },
-    },
-  });
+    }),
+  );
 
   let total = enrollments.length;
   let inProgress = 0;
@@ -348,19 +368,23 @@ const getMyCourses = async (userId: string) => {
 };
 
 const getMyProgress = async (userId: string) => {
-  const enrollments = await prisma.enrollment.findMany({
-    where: { userId },
-    include: {
-      course: {
-        include: {
-          lessons: {
-            include: { video: { select: { duration: true } } },
-            orderBy: { order: "asc" },
+  await ensurePublishedCourseEnrollments(userId);
+
+  const enrollments = uniqueByCourseId(
+    await prisma.enrollment.findMany({
+      where: { userId },
+      include: {
+        course: {
+          include: {
+            lessons: {
+              include: { video: { select: { duration: true } } },
+              orderBy: { order: "asc" },
+            },
           },
         },
       },
-    },
-  });
+    }),
+  );
 
   let totalCourses = enrollments.length;
   let completedCourses = 0;

@@ -5,6 +5,7 @@ import {
   GroupPlanKey,
   normalizeGroupPlanKeys,
 } from "../../../helpars/groupPlanKeys";
+import { ensurePublishedCourseEnrollments } from "../../../helpars/courseEntitlement";
 
 type CreateGroupPayload = {
   name?: string;
@@ -421,11 +422,17 @@ const addUsersToGroup = async (groupId: string, userIds: string[]) => {
 
   const memberCount = await syncMemberCount(groupId);
 
+  let enrolledCount = 0;
+  for (const userId of uniqueIds) {
+    enrolledCount += await ensurePublishedCourseEnrollments(userId);
+  }
+
   return {
     message: "Users added to group",
     added: toAdd.length,
     skipped: uniqueIds.length - toAdd.length,
     memberCount,
+    enrolledCount,
   };
 };
 

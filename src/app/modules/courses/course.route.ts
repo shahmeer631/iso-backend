@@ -1,7 +1,6 @@
 import express from "express";
 import { CourseController } from "./course.controller";
 import auth from "../../../middlewares/auth";
-import { hasAccess } from "../../../middlewares/hasAccess";
 import { optionalAuth } from "../../../middlewares/optionalAuth";
 import { UserRole } from "@prisma/client";
 
@@ -27,7 +26,6 @@ router.delete(
 router.post(
   "/complete/:courseId",
   auth(UserRole.USER),
-  hasAccess("COURSES"),
   CourseController.completeCourse,
 );
 export const CourseRoutes = router;

@@ -2,6 +2,7 @@ import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
 import httpStatus from "http-status";
 import { scoreLessonQuizStrict } from "../Gamification/xp.integrity";
+import { ensurePublishedCourseEnrollments } from "../../../helpars/courseEntitlement";
 
 type LessonAnswerSubmission = {
   questionId?: string;
@@ -30,6 +31,8 @@ const markLessonComplete = async (
   }
 
   const courseId = lesson.courseId;
+
+  await ensurePublishedCourseEnrollments(userId);
 
   const enrollment = await prisma.enrollment.findFirst({
     where: {
@@ -166,6 +169,8 @@ const getCourseWithProgress = async (userId: string, courseId: string) => {
   if (!course) {
     throw new ApiError(httpStatus.NOT_FOUND, "Course not found");
   }
+
+  await ensurePublishedCourseEnrollments(userId);
 
   const enrollment = await prisma.enrollment.findFirst({
     where: {

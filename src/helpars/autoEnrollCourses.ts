@@ -32,9 +32,18 @@ export async function autoEnrollPublishedCourses(
   if (missing.length === 0) return 0;
 
   for (const course of missing) {
-    await tx.enrollment.create({
-      data: { userId, courseId: course.id },
+    const already = await tx.enrollment.findFirst({
+      where: { userId, courseId: course.id },
+      select: { id: true },
     });
+    if (already) continue;
+    try {
+      await tx.enrollment.create({
+        data: { userId, courseId: course.id },
+      });
+    } catch {
+      // Concurrent dashboard/progress requests may insert the same pair.
+    }
   }
 
   const enrollmentsCount = await tx.enrollment.count({ where: { userId } });
@@ -46,7 +55,4 @@ export async function autoEnrollPublishedCourses(
   return missing.length;
 }
 
-/** True when plan feature list grants Academy course access. */
-export function planIncludesCourses(features: string[] | null | undefined): boolean {
-  return (features || []).some((f) => String(f).toUpperCase() === "COURSES");
-}
+export { planIncludesCourses } from "./planFeatures";

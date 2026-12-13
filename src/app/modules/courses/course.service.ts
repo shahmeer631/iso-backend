@@ -3,6 +3,7 @@ import httpStatus from "http-status";
 import prisma from "../../../shared/prisma";
 import ApiError from "../../../errors/ApiErrors";
 import { parseIsoEdition } from "../AIAssistant/isoStandardVersion";
+import { ensurePublishedCourseEnrollments } from "../../../helpars/courseEntitlement";
 
 const createCourse = async (payload: any) => {
   const slug = slugify(payload.title, { lower: true, strict: true });
@@ -371,6 +372,8 @@ const assertCourseLessonsComplete = async (
 };
 
 const completeCourse = async (userId: string, courseId: string) => {
+  await ensurePublishedCourseEnrollments(userId);
+
   const enrollment = await prisma.enrollment.findFirst({
     where: { userId, courseId },
   });

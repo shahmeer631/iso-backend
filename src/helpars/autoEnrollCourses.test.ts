@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { planIncludesCourses } from "./autoEnrollCourses";
+import { planIncludesCourses } from "./planFeatures";
 
 describe("planIncludesCourses", () => {
   it("returns true when COURSES is present (any case)", () => {
@@ -14,5 +14,10 @@ describe("planIncludesCourses", () => {
     assert.equal(planIncludesCourses([]), false);
     assert.equal(planIncludesCourses(undefined), false);
     assert.equal(planIncludesCourses(null), false);
+  });
+
+  it("treats admin Academy labels as COURSES for paid-offer auto-enroll", () => {
+    assert.equal(planIncludesCourses(["Academy"]), true);
+    assert.equal(planIncludesCourses(["Academy Access"]), true);
   });
 });

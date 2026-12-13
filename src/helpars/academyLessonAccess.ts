@@ -2,6 +2,8 @@ import httpStatus from "http-status";
 import ApiError from "../errors/ApiErrors";
 import prisma from "../shared/prisma";
 import { userHasFeatureAccess } from "./effectiveAccess";
+import { resolveCourseAccess } from "./courseEntitlement";
+import { FEATURE_COURSES } from "./planFeatures";
 
 /**
  * Freemium Feature 2 — Academy first-two-lessons-free.
@@ -10,7 +12,7 @@ import { userHasFeatureAccess } from "./effectiveAccess";
  * Client "module" maps to Course; free allowance is per course, by Lesson.order ASC.
  */
 export const FREE_LESSONS_PER_COURSE = 2;
-export const COURSES_FEATURE = "COURSES";
+export const COURSES_FEATURE = FEATURE_COURSES;
 export const ACADEMY_LESSON_LOCKED_CODE = "ACADEMY_LESSON_LOCKED";
 
 export type LessonAccessDecision = {
@@ -64,7 +66,8 @@ export const canAccessLessonContent = async (
     };
   }
 
-  const hasPremiumAccess = await userHasFullCourseAccess(userId);
+  const entitlement = await resolveCourseAccess(userId, courseId);
+  const hasPremiumAccess = entitlement.allowed;
   if (hasPremiumAccess) {
     return {
       allowed: true,
@@ -138,7 +141,7 @@ export const redactLockedLesson = <T extends Record<string, any>>(
  * Others receive full content only for the first two lessons (by order).
  */
 export const applyAcademyLessonAccessToCourse = async <
-  T extends { lessons?: any[] },
+  T extends { id?: string; lessons?: any[] },
 >(
   course: T,
   userId?: string | null,
@@ -149,7 +152,8 @@ export const applyAcademyLessonAccessToCourse = async <
     lessons: any[];
   }
 > => {
-  const hasFullAccess = await userHasFullCourseAccess(userId);
+  const entitlement = await resolveCourseAccess(userId, course.id);
+  const hasFullAccess = entitlement.allowed;
   const lessons = Array.isArray(course.lessons) ? [...course.lessons] : [];
   lessons.sort((a, b) => Number(a.order) - Number(b.order));
 
@@ -183,7 +187,23 @@ export const applyAcademyLessonAccessToLessonList = async (
   lessons: any[],
   userId?: string | null,
 ): Promise<any[]> => {
-  const hasFullAccess = await userHasFullCourseAccess(userId);
+  const courseIds = Array.from(
+    new Set(
+      lessons
+        .map((lesson) => lesson?.courseId)
+        .filter((id): id is string => Boolean(id)),
+    ),
+  );
+  const accessByCourse = new Map<string, boolean>();
+  if (courseIds.length === 0) {
+    accessByCourse.set("", await userHasFullCourseAccess(userId));
+  } else {
+    for (const courseId of courseIds) {
+      const entitlement = await resolveCourseAccess(userId, courseId);
+      accessByCourse.set(courseId, entitlement.allowed);
+    }
+  }
+
   const sorted = [...lessons].sort(
     (a, b) => Number(a.order) - Number(b.order),
   );
@@ -191,6 +211,10 @@ export const applyAcademyLessonAccessToLessonList = async (
   return sorted.map((lesson, index) => {
     const rank = index + 1;
     const isFreePreview = isFreeLessonRank(rank);
+    const hasFullAccess =
+      accessByCourse.get(lesson?.courseId) ??
+      accessByCourse.get("") ??
+      false;
     const isLocked = !hasFullAccess && !isFreePreview;
     if (isLocked) return redactLockedLesson(lesson, rank);
     return {
