@@ -3,6 +3,11 @@ import {
   checkAssistantStepAccess,
   AssistantStepLimitError,
 } from "../helpars/checkAssistantSteps";
+import {
+  setGuestIdCookie,
+  shouldRefundMeteredCall,
+} from "../helpars/guestUsageCookie";
+import prisma from "../shared/prisma";
 
 /**
  * Freemium Feature 4 — gate qualifying ISO Navigator / Audit Lens / Benchmark AI steps.
@@ -16,16 +21,13 @@ export const assistantStepUsage = (): RequestHandler => {
   ) => {
     try {
       const userId = req.user?.id;
-      const { guestId, usage } = await checkAssistantStepAccess(req, userId);
+      const { guestId, usageId, usage } = await checkAssistantStepAccess(
+        req,
+        userId,
+      );
 
       if (!userId && guestId) {
-        res.cookie("guestId", guestId, {
-          httpOnly: true,
-          sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
-          maxAge: 365 * 24 * 60 * 60 * 1000,
-          path: "/",
-        });
+        setGuestIdCookie(res, guestId);
       }
 
       if (usage) {
@@ -33,6 +35,18 @@ export const assistantStepUsage = (): RequestHandler => {
         res.setHeader("X-Assistant-Steps-Limit", String(usage.limit));
         res.setHeader("X-Assistant-Steps-Used", String(usage.used));
         res.setHeader("X-Assistant-Steps-Remaining", String(usage.remaining));
+      }
+
+      if (usageId) {
+        res.on("finish", () => {
+          if (!shouldRefundMeteredCall(res.statusCode)) return;
+          void prisma.apiUsage
+            .updateMany({
+              where: { id: usageId, assistantStepCount: { gt: 0 } },
+              data: { assistantStepCount: { decrement: 1 } },
+            })
+            .catch(() => undefined);
+        });
       }
 
       next();

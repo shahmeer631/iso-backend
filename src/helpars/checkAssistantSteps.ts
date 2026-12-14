@@ -1,7 +1,7 @@
-import crypto from "crypto";
 import { Request } from "express";
 import prisma from "../shared/prisma";
 import { userHasFeatureAccess } from "./effectiveAccess";
+import { pickGuestId, readGuestHeader } from "./guestIdentity";
 
 /** Freemium Feature 4 — shared free steps for ISO Navigator + Audit Lens + Benchmark AI */
 export const ASSISTANT_FREE_STEPS = 5;
@@ -39,23 +39,11 @@ export class AssistantStepLimitError extends Error {
   }
 }
 
-const GUEST_ID_RE = /^guest_[a-zA-Z0-9_-]{8,64}$/;
-
-const isValidGuestId = (value?: string | null): value is string =>
-  typeof value === "string" && GUEST_ID_RE.test(value.trim());
-
-const createGuestId = () => `guest_${crypto.randomBytes(16).toString("hex")}`;
-
-const resolveGuestId = (req: Request): string => {
-  const fromCookie = req.cookies?.guestId;
-  if (isValidGuestId(fromCookie)) return fromCookie.trim();
-
-  const fromHeader = req.headers["x-guest-id"];
-  const headerVal = Array.isArray(fromHeader) ? fromHeader[0] : fromHeader;
-  if (isValidGuestId(headerVal)) return headerVal.trim();
-
-  return createGuestId();
-};
+const resolveGuestId = (req: Request): string =>
+  pickGuestId(
+    req.cookies?.guestId,
+    readGuestHeader(req.headers["x-guest-id"]),
+  ).guestId;
 
 const toSnapshot = (count: number, unlimited = false): AssistantStepSnapshot => ({
   limit: ASSISTANT_FREE_STEPS,
@@ -74,17 +62,21 @@ const toSnapshot = (count: number, unlimited = false): AssistantStepSnapshot => 
 export const checkAssistantStepAccess = async (
   req: Request,
   userId?: string,
-): Promise<{ guestId: string | null; usage: AssistantStepSnapshot | null }> => {
+): Promise<{
+  guestId: string | null;
+  usageId: string | null;
+  usage: AssistantStepSnapshot | null;
+}> => {
   if (userId) {
     const user = await prisma.user.findUnique({
       where: { id: userId },
       select: { role: true },
     });
     if (user?.role === "SUPER_ADMIN") {
-      return { guestId: null, usage: null };
+      return { guestId: null, usageId: null, usage: null };
     }
     if (await userHasFeatureAccess(userId, ASSISTANT_FEATURE)) {
-      return { guestId: null, usage: null };
+      return { guestId: null, usageId: null, usage: null };
     }
   }
 
@@ -150,6 +142,7 @@ export const checkAssistantStepAccess = async (
 
   return {
     guestId,
+    usageId: usage.id,
     usage: toSnapshot(used),
   };
 };

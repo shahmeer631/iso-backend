@@ -4,6 +4,11 @@ import {
   DailyApiLimitError,
   DAILY_LIMIT_CODE,
 } from "../helpars/checkApiAccess";
+import {
+  setGuestIdCookie,
+  shouldRefundMeteredCall,
+} from "../helpars/guestUsageCookie";
+import prisma from "../shared/prisma";
 
 export const apiUsage = (feature?: string): RequestHandler => {
   return async (
@@ -14,16 +19,14 @@ export const apiUsage = (feature?: string): RequestHandler => {
     try {
       const userId = req.user?.id;
 
-      const { guestId, usage } = await checkApiAccess(req, userId, feature);
+      const { guestId, usageId, usage } = await checkApiAccess(
+        req,
+        userId,
+        feature,
+      );
 
       if (!userId && guestId) {
-        res.cookie("guestId", guestId, {
-          httpOnly: true,
-          sameSite: "lax",
-          secure: process.env.NODE_ENV === "production",
-          maxAge: 365 * 24 * 60 * 60 * 1000,
-          path: "/",
-        });
+        setGuestIdCookie(res, guestId);
       }
 
       if (usage) {
@@ -34,6 +37,18 @@ export const apiUsage = (feature?: string): RequestHandler => {
         if (usage.resetsAt) {
           res.setHeader("X-Api-Usage-Resets-At", usage.resetsAt);
         }
+      }
+
+      if (usageId) {
+        res.on("finish", () => {
+          if (!shouldRefundMeteredCall(res.statusCode)) return;
+          void prisma.apiUsage
+            .updateMany({
+              where: { id: usageId, count: { gt: 0 } },
+              data: { count: { decrement: 1 } },
+            })
+            .catch(() => undefined);
+        });
       }
 
       next();

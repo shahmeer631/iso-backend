@@ -1,6 +1,6 @@
-import crypto from "crypto";
 import { Request } from "express";
 import prisma from "../shared/prisma";
+import { pickGuestId, readGuestHeader } from "./guestIdentity";
 
 /** Freemium Feature 1 / 5: general website daily API allowance (excludes Feature 4 assistants) */
 export const DAILY_API_LIMIT = 5;
@@ -61,23 +61,11 @@ const toSnapshot = (
   windowStartAt: windowStartAt ? windowStartAt.toISOString() : null,
 });
 
-const isValidGuestId = (value?: string | null): value is string =>
-  typeof value === "string" &&
-  /^guest_[a-zA-Z0-9_-]{8,64}$/.test(value.trim());
-
-const createGuestId = () =>
-  `guest_${crypto.randomBytes(16).toString("hex")}`;
-
-const resolveGuestId = (req: Request): string => {
-  const fromCookie = req.cookies?.guestId;
-  if (isValidGuestId(fromCookie)) return fromCookie;
-
-  const fromHeader = req.headers["x-guest-id"];
-  const headerVal = Array.isArray(fromHeader) ? fromHeader[0] : fromHeader;
-  if (isValidGuestId(headerVal)) return headerVal;
-
-  return createGuestId();
-};
+const resolveGuestId = (req: Request): string =>
+  pickGuestId(
+    req.cookies?.guestId,
+    readGuestHeader(req.headers["x-guest-id"]),
+  ).guestId;
 
 const newWindow = (from = new Date()) => ({
   windowStartAt: from,
@@ -95,7 +83,11 @@ export const checkApiAccess = async (
   req: Request,
   userId?: string,
   _feature?: string,
-): Promise<{ guestId: string | null; usage: ApiUsageSnapshot | null }> => {
+): Promise<{
+  guestId: string | null;
+  usageId: string | null;
+  usage: ApiUsageSnapshot | null;
+}> => {
   // SUPER_ADMIN bypass only
   if (userId) {
     const user = await prisma.user.findUnique({
@@ -103,7 +95,7 @@ export const checkApiAccess = async (
       select: { role: true },
     });
     if (user?.role === "SUPER_ADMIN") {
-      return { guestId: null, usage: null };
+      return { guestId: null, usageId: null, usage: null };
     }
   }
 
@@ -184,6 +176,7 @@ export const checkApiAccess = async (
       });
       return {
         guestId,
+        usageId: latest.id,
         usage: toSnapshot(1, window.windowStartAt, window.windowExpiresAt),
       };
     }
@@ -199,6 +192,7 @@ export const checkApiAccess = async (
   const after = await prisma.apiUsage.findUnique({ where: { id: usage.id } });
   return {
     guestId,
+    usageId: usage.id,
     usage: toSnapshot(
       after?.count ?? usage.count + 1,
       after?.windowStartAt,
@@ -214,6 +208,7 @@ export const getApiUsageStatus = async (
 ): Promise<
   ApiUsageSnapshot & {
     unlimited: boolean;
+    guestId: string | null;
     assistantSteps: {
       limit: number;
       used: number;
@@ -239,6 +234,7 @@ export const getApiUsageStatus = async (
         resetsAt: null,
         windowStartAt: null,
         unlimited: true,
+        guestId: null,
         assistantSteps,
       };
     }
@@ -253,6 +249,7 @@ export const getApiUsageStatus = async (
     return {
       ...toSnapshot(0, null, null),
       unlimited: false,
+      guestId,
       assistantSteps,
     };
   }
@@ -262,6 +259,7 @@ export const getApiUsageStatus = async (
     return {
       ...toSnapshot(0, null, null),
       unlimited: false,
+      guestId,
       assistantSteps,
     };
   }
@@ -269,6 +267,7 @@ export const getApiUsageStatus = async (
   return {
     ...toSnapshot(usage.count, usage.windowStartAt, usage.windowExpiresAt),
     unlimited: false,
+    guestId,
     assistantSteps,
   };
 };
