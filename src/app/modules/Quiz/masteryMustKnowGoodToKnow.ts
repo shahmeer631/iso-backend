@@ -17,10 +17,10 @@ type ProfileHints = {
 };
 
 const DEFAULT_GOOD_KEYWORDS = [
-  "quality management",
-  "auditing",
+  "quality management systems",
+  "guidelines for auditing",
   "risk management",
-  "compliance",
+  "compliance management",
   "business continuity",
   "integrated management",
 ];
@@ -48,7 +48,7 @@ export const resolveProfileCategoryHints = (
         "healthcare",
       ],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "risk management",
         "information security",
         "compliance",
@@ -70,7 +70,7 @@ export const resolveProfileCategoryHints = (
         "health & safety",
       ],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "auditing",
         "risk management",
         "compliance",
@@ -90,7 +90,7 @@ export const resolveProfileCategoryHints = (
         "risk management",
         "business continuity",
         "compliance",
-        "quality management",
+        "quality management systems",
         "auditing",
         "artificial intelligence",
       ],
@@ -103,22 +103,167 @@ export const resolveProfileCategoryHints = (
       goodKeywords: [
         "information security",
         "risk management",
-        "quality management",
+        "quality management systems",
         "compliance",
         "it service",
       ],
     };
   }
 
-  if (/quality|qa\b|qc\b|assurance/.test(dept)) {
+  if (/quality|qa\b|qc\b|assurance|lean|six sigma/.test(dept)) {
     return {
-      mustKeywords: ["quality management"],
+      mustKeywords: ["quality management systems", "lean six sigma"],
       goodKeywords: [
         "auditing",
         "risk management",
         "environmental management",
         "occupational health",
         "customer satisfaction",
+      ],
+    };
+  }
+
+  if (/business continuity|resilience/.test(dept)) {
+    return {
+      mustKeywords: ["business continuity", "risk management"],
+      goodKeywords: [
+        "information security",
+        "quality management systems",
+        "compliance",
+        "auditing",
+        "occupational health",
+      ],
+    };
+  }
+
+  if (/internal audit|audit/.test(dept)) {
+    return {
+      mustKeywords: ["guidelines for auditing", "quality management systems"],
+      goodKeywords: [
+        "risk management",
+        "compliance",
+        "information security",
+        "environmental management",
+        "occupational health",
+      ],
+    };
+  }
+
+  if (/compliance|legal|regulat|ethic|anti-bribery|bribery/.test(dept)) {
+    return {
+      mustKeywords: ["compliance management", "anti-bribery", "governance"],
+      goodKeywords: [
+        "risk management",
+        "auditing",
+        "quality management systems",
+        "information security",
+      ],
+    };
+  }
+
+  if (/enterprise risk|risk/.test(dept)) {
+    return {
+      mustKeywords: ["risk management", "business continuity"],
+      goodKeywords: [
+        "compliance",
+        "governance",
+        "quality management systems",
+        "information security",
+      ],
+    };
+  }
+
+  if (/executive board|governance/.test(dept)) {
+    return {
+      mustKeywords: ["governance", "risk management"],
+      goodKeywords: [
+        "compliance",
+        "quality management systems",
+        "business continuity",
+        "anti-bribery",
+      ],
+    };
+  }
+
+  if (/finance|banking|accounting/.test(dept)) {
+    return {
+      mustKeywords: ["banking and finance", "compliance management"],
+      goodKeywords: [
+        "anti-bribery",
+        "risk management",
+        "information security",
+        "governance",
+      ],
+    };
+  }
+
+  if (/human resources|\bhr\b/.test(dept)) {
+    return {
+      mustKeywords: ["human resources"],
+      goodKeywords: [
+        "quality management systems",
+        "occupational health",
+        "compliance",
+        "governance",
+      ],
+    };
+  }
+
+  if (/facilit/.test(dept)) {
+    return {
+      mustKeywords: ["facilities management", "asset management"],
+      goodKeywords: [
+        "energy management",
+        "occupational health",
+        "environmental management",
+        "business continuity",
+      ],
+    };
+  }
+
+  if (/customer service|customer support|public relations|\bpr\b|marketing/.test(dept)) {
+    return {
+      mustKeywords: ["customer satisfaction", "quality management systems"],
+      goodKeywords: [
+        "compliance",
+        "risk management",
+        "information security",
+        "governance",
+      ],
+    };
+  }
+
+  if (/event/.test(dept)) {
+    return {
+      mustKeywords: ["event sustainability", "quality management systems"],
+      goodKeywords: [
+        "environmental management",
+        "occupational health",
+        "risk management",
+      ],
+    };
+  }
+
+  if (/sustainability|circular economy|waste/.test(dept)) {
+    return {
+      mustKeywords: ["environmental management", "energy management"],
+      goodKeywords: [
+        "governance",
+        "quality management systems",
+        "compliance",
+        "occupational health",
+      ],
+    };
+  }
+
+  if (/hospital admin|healthcare|medical|pharma/.test(dept)) {
+    return {
+      mustKeywords: ["healthcare quality", "medical laboratories"],
+      goodKeywords: [
+        "quality management systems",
+        "risk management",
+        "information security",
+        "occupational health",
       ],
     };
   }
@@ -135,7 +280,7 @@ export const resolveProfileCategoryHints = (
         "health & safety",
       ],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "auditing",
         "risk management",
         "compliance",
@@ -152,7 +297,7 @@ export const resolveProfileCategoryHints = (
         "healthcare",
       ],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "risk management",
         "information security",
         "compliance",
@@ -166,7 +311,7 @@ export const resolveProfileCategoryHints = (
       goodKeywords: [
         "information security",
         "risk management",
-        "quality management",
+        "quality management systems",
         "compliance",
         "it service",
       ],
@@ -182,7 +327,7 @@ export const resolveProfileCategoryHints = (
         "risk management",
         "business continuity",
         "compliance",
-        "quality management",
+        "quality management systems",
         "auditing",
       ],
     };
@@ -190,7 +335,7 @@ export const resolveProfileCategoryHints = (
 
   if (/quality|manufactur|product/.test(blob)) {
     return {
-      mustKeywords: ["quality management"],
+      mustKeywords: ["quality management systems"],
       goodKeywords: [
         "auditing",
         "risk management",
@@ -205,7 +350,7 @@ export const resolveProfileCategoryHints = (
     return {
       mustKeywords: ["food safety"],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "environmental management",
         "occupational health",
         "risk management",
@@ -217,7 +362,7 @@ export const resolveProfileCategoryHints = (
     return {
       mustKeywords: ["educational"],
       goodKeywords: [
-        "quality management",
+        "quality management systems",
         "risk management",
         "compliance",
         "information security",
@@ -225,8 +370,129 @@ export const resolveProfileCategoryHints = (
     };
   }
 
+  if (/healthcare|medical|pharma|biotech/.test(blob)) {
+    return {
+      mustKeywords: ["healthcare quality", "medical laboratories"],
+      goodKeywords: [
+        "quality management systems",
+        "risk management",
+        "information security",
+        "occupational health",
+      ],
+    };
+  }
+
+  if (/energy|renewable|utilities/.test(blob)) {
+    return {
+      mustKeywords: ["energy management", "environmental management"],
+      goodKeywords: [
+        "quality management systems",
+        "occupational health",
+        "risk management",
+        "asset management",
+      ],
+    };
+  }
+
+  if (/asset management/.test(blob)) {
+    return {
+      mustKeywords: ["asset management", "risk management"],
+      goodKeywords: [
+        "quality management systems",
+        "facilities management",
+        "environmental management",
+        "business continuity",
+      ],
+    };
+  }
+
+  if (/financial|banking/.test(blob)) {
+    return {
+      mustKeywords: ["banking and finance", "compliance management"],
+      goodKeywords: [
+        "risk management",
+        "information security",
+        "anti-bribery",
+        "business continuity",
+      ],
+    };
+  }
+
+  if (/compliance|legal/.test(blob)) {
+    return {
+      mustKeywords: ["compliance management", "governance"],
+      goodKeywords: [
+        "anti-bribery",
+        "risk management",
+        "auditing",
+        "quality management systems",
+      ],
+    };
+  }
+
+  if (/facilit/.test(blob)) {
+    return {
+      mustKeywords: ["facilities management", "asset management"],
+      goodKeywords: [
+        "energy management",
+        "occupational health",
+        "environmental management",
+      ],
+    };
+  }
+
+  if (/event/.test(blob)) {
+    return {
+      mustKeywords: ["event sustainability", "quality management systems"],
+      goodKeywords: [
+        "environmental management",
+        "occupational health",
+        "risk management",
+      ],
+    };
+  }
+
+  if (/human resources/.test(blob)) {
+    return {
+      mustKeywords: ["human resources", "quality management systems"],
+      goodKeywords: ["occupational health", "compliance", "governance"],
+    };
+  }
+
+  if (/customer|tourism|hospitality/.test(blob)) {
+    return {
+      mustKeywords: ["customer satisfaction", "quality management systems"],
+      goodKeywords: ["food safety", "occupational health", "environmental management"],
+    };
+  }
+
+  if (/construction|engineering|aerospace|automotive|oil|gas|mining|chemical|packaging|maritime|logistics|supply chain|agriculture|telecommunications|road traffic/.test(blob)) {
+    return {
+      mustKeywords: ["quality management systems", "occupational health"],
+      goodKeywords: [
+        "environmental management",
+        "risk management",
+        "business continuity",
+        "auditing",
+      ],
+    };
+  }
+
+  if (/supply chain|procurement|logistics|operations|production|engineering|design|r&d|research|vendor|trade|export|security & loss|technical/.test(dept)) {
+    return {
+      mustKeywords: ["quality management systems", "risk management"],
+      goodKeywords: [
+        "business continuity",
+        "environmental management",
+        "occupational health",
+        "compliance",
+        "auditing",
+      ],
+    };
+  }
+
   return {
-    mustKeywords: [],
+    mustKeywords: ["quality management systems"],
     goodKeywords: DEFAULT_GOOD_KEYWORDS,
   };
 };
@@ -357,10 +623,14 @@ export const pickMustKnowGoodToKnowCategories = (params: {
     mustKnow.push(...take(fromSuggestions, mustLimit));
   }
 
-  // 3) Good to Know: profile supporting keywords + remaining suggestion hits
-  const fromGoodKeywords = params.allCategories.filter((c) =>
-    categoryMatchesKeywords(c, hints.goodKeywords),
-  );
+  // 3) Good to Know: profile supporting keywords (sorted by keyword priority) + remaining suggestion hits
+  const fromGoodKeywords = params.allCategories
+    .filter((c) => categoryMatchesKeywords(c, hints.goodKeywords))
+    .sort(
+      (a, b) =>
+        keywordPriority(a, hints.goodKeywords) -
+        keywordPriority(b, hints.goodKeywords),
+    );
   const remainingSuggestions = fromSuggestions.filter((c) => !used.has(c.id));
   const goodToKnow = take(
     [...fromGoodKeywords, ...remainingSuggestions],

@@ -107,41 +107,14 @@ const resolveRoleFocus = (managementLevel: string): string => {
 };
 
 const EXPERT_DIFFICULTY_INSTRUCTIONS = [
-  "Generate professionally challenging ISO COMPETENCY examination questions grounded in the attached authorized ISO source documents AND the ISOBrain library category catalogs provided in context.",
-  "PURPOSE: Assess comprehensive knowledge, understanding, and practical competency of the selected standards — NOT primarily auditing skill.",
-  "FORMAT MIX: Combine (1) direct knowledge/interpretative probes citing the standard + clause and (2) short applied professional scenarios (implementation, risk, operations, leadership, performance, improvement). Avoid long crisis vignettes.",
-  "Preferred knowledge stem form when not using a short scenario: \"Under ISO <number>:<year> clause <x.y[.z], …\" or \"According to ISO … clause …\".",
-  "Applied scenarios MUST still name the standard + clause and ask what a competent professional should do to meet the requirement — NOT \"which audit conclusion is most appropriate\" as the default pattern.",
-  "DO NOT open with long crisis stories. Ban stems answerable by common sense, generic management knowledge, or elimination of obviously wrong options.",
-  "Ban obvious definitions-for-beginners, benefits lists, acronym expansions, and textbook recall that does not require clause-level knowledge.",
-  "CLAUSE SPECIFICITY (HARD mandatory): Every question MUST include structured fields standard, version, clause (and subclause when applicable). Inventing clause numbers is forbidden.",
-  "EDITION / VERSION (HARD mandatory): Cite ONLY the latest edition/year listed in the library category catalog or attached PDF titles (e.g. ISO 14001:2026 — NEVER cite withdrawn/outdated years such as ISO 14001:2015 when 2026 is in the catalog). AI training knowledge is outdated — the ISOBrain library is the source of truth.",
-  "MUST KNOW / GOOD TO KNOW = CATEGORY FAMILIES (HARD mandatory): Context provides must_know_categories and good_to_know_categories. Each is a full ISOBrain library category (e.g. Environmental Management Systems + Occupational Health & Safety for EHS), NOT a single ISO number.",
-  "Example (Construction / Entry / EHS): Must Know = Environment + OH&S families (14001, 14004, 45001, 45002, 45003, 45004… — ALL library children). Good to Know = supporting families such as Quality (9001), Auditing (19011), Risk (31000). NEVER examine only ISO 14001 + ISO 45001.",
-  "Within each category, treat the WHOLE category catalog as the question bank — exactly as listed on isobrain.ai/library. Do NOT fixate on one flagship standard (never only 27001, only 9001, or only 14001+45001).",
-  "DISTRIBUTION: about 2/3 of questions from Must Know category families; about 1/3 from Good to Know / supporting category families. Across the set, cover multiple distinct ISO numbers inside each category so learners discover standards they may not know.",
-  "FOUNDATIONAL + OPERATIONAL INTERPLAY: Where a category includes both vocabulary/fundamentals and requirements/guidance (e.g. ISO 9000 with ISO 9001/9004, or ISO/IEC 27000 with 27001/27002), craft some items that test relationships across those standards in the same family.",
-  "Each question MUST still cite one specific standard+clause for the correct answer, but the full exam must span multiple standards from the category catalogs.",
-  "CLAUSE-IN-OPTIONS (HARD when testing clause identity): When the stem asks which clause / requirement applies, EVERY option MUST name a concrete clause id (e.g. \"ISO 45001:2018 clause 7.2 — Competence\" vs \"clause 7.3 — Awareness\"). Do not hide the clause number only in metadata while options stay generic management advice.",
-  "LIBRARY-ONLY EDITIONS (HARD): Cite ONLY standards and edition years present in category_standard_catalog / attached PDFs. Never invent withdrawn years from AI training data (e.g. never ISO 14001:2015 when the library lists ISO 14001:2026).",
-  "QUIZ TITLE: Must describe a multi-standard / Must-Know+Good-to-Know category-family competency examination for the learner context — never name only one or two ISO numbers as if the whole exam is only about those, and never label Beginner/easy.",
-  "iso_standard_category (HARD mandatory): set to the library/family category name of the cited standard (e.g. Occupational Health & Safety, Environmental Management Systems) — not only the ISO number.",
-  "KNOWLEDGE CATEGORY (HARD mandatory): Every question MUST set primary_knowledge_category to exactly one slug from the 14-category framework. Diversify across the exam — do not reuse only 1–2 categories.",
-  `COMPETENCY DOMAIN (HARD mandatory): Every question MUST set competency_domain to exactly one slug from the competency domain list based on requirement meaning and scenario intent — never from clause number alone. Diversify domains; include ~${Math.round(MASTERY_MIN_AUDIT_RATIO * 100)}–${Math.round(MASTERY_MAX_AUDIT_RATIO * 100)}% auditing when applicable; deliberately include performance, planning, and improvement items.`,
-  "Prefer: precise knowledge; clause interpretation; implementation decisions; risk-based thinking; leadership/accountability; operational controls; performance evaluation (monitoring/measurement/management review); planning of changes and objectives; continual improvement and corrective action; relationships between requirements; mandatory vs guidance.",
-  buildCompetencyDomainPromptBlock(MASTERY_MAX_AUDIT_RATIO, MASTERY_MIN_AUDIT_RATIO),
-  "Each question object MUST include: question, options (A–D), correct_answer, explanation, standard, version, clause, subclause (when applicable), exam_level, difficulty, question_type, primary_knowledge_category, secondary_knowledge_categories (optional), competency_domain, iso_standard_category, source_document.",
-  "Paraphrase requirements; do NOT paste substantial copyrighted standard text.",
-  "RACI PROFILE (context only): Industry, Management level, and Department select which categories and role lens apply — NOT an excuse to invent crisis storylines or auditor-only exams.",
-  buildKnowledgeCategoryPromptBlock(),
-  `Across the exam, diversify primary_knowledge_category across these slugs: ${MASTERY_KNOWLEDGE_CATEGORIES.join(", ")}.`,
-  `Across the exam, diversify competency_domain across these slugs: ${MASTERY_COMPETENCY_DOMAINS.join(", ")}.`,
-  "Provide exactly FOUR single-select options (A–D). Exactly one option is defensibly correct under the cited requirement.",
-  "ANTI-GUESSABILITY (HARD mandatory): All four options must be technically plausible and relevant to the same standard/clause/concept. Use subtle technical differences (related clauses, responsibilities, mandatory vs recommended, incomplete vs complete implementation, monitoring vs measurement vs evaluation vs review, correction vs corrective action).",
-  "Do NOT use absolute trigger words that make options obviously wrong. Do NOT make the correct answer noticeably longer or more detailed. Do NOT invent false technical requirements solely to craft distractors.",
-  "Do NOT use answer patterns that invite guessing (all/none of the above; one option clearly more complete). Keep option length and specificity consistent.",
-  "LENGTH LIMITS: Stem preferably ≤90 words. Each option preferably ≤25 words. Keep option length/specificity consistent across A–D.",
-  "Ground every requirement claim in the attached source material and/or the listed category catalog editions. If sources cannot support a competent question, omit that item rather than fabricating content.",
+  "Generate professionally challenging ISO COMPETENCY MCQs grounded in the ISOBrain category_standard_catalog.",
+  "CLAUSE GROUNDING (MANDATORY): Start EVERY question stem directly with \"Under ISO <number>:<year> clause <x.y>, ...\" (explicit numeric clause such as clause 4.1, 6.1.2, 7.5.3, 8.2, 9.3, 10.2). Questions missing an explicit numeric clause in the stem are rejected. Combine direct interpretative probes and brief applied scenarios (<=85 words), avoiding long crisis stories, beginner definitions, and bracketed metadata prefixes.",
+  "EDITIONS (HARD): Cite ONLY the latest edition years in category_standard_catalog (e.g. ISO 14001:2026, ISO 9001:2026 — never withdrawn 2015 when 2026 is listed).",
+  "CATEGORY COVERAGE: Distribute ~2/3 from must_know_categories and ~1/3 from good_to_know_categories across multiple distinct ISO numbers inside each family — never fixate on one standard.",
+  "CLAUSE-IN-OPTIONS: When testing which clause applies, every option A-D must name a concrete clause.",
+  "FIELDS: Every question must include question, options (A-D), correct_answer, explanation (>=60 chars citing the exact standard and clause), standard, version, clause, subclause, primary_knowledge_category (one of the 14 slugs), competency_domain (one of the 10 slugs; keep auditing ~10-20% and cover planning, performance, improvement, risk, implementation, operations, leadership, context), iso_standard_category.",
+  "ANTI-GUESSABILITY (HARD): Provide 4 plausible A-D options of similar length/specificity (<=22 words each). No absolutes (always/never/all/none), no all/none of the above, no noticeably longer correct option.",
+  "Paraphrase requirements; do not fabricate clause numbers.",
 ].join(" ");
 
 /** Hardcoded post-exam upsell destinations from Mastery Lab implementation plan. */
@@ -313,14 +286,18 @@ const persistMasteryExamSession = async (params: {
   return session.id;
 };
 
-/** AI /quiz/generate accepts <= 30, but single 30-Q calls often return empty/non-JSON. */
+/** AI /quiz/generate accepts <= 30; parallel smaller batches reduce decode time and JSON errors. */
 const AI_MAX_QUESTIONS = 30;
 const AI_SAFE_BATCH_SIZE = 15;
-/** Attach multiple standards so exams cover ISO categories, not one lone standard. */
-/** Attach several PDFs so one category family is not reduced to a single flagship standard. */
+const AI_PARALLEL_BATCH_COUNT_LARGE = 4;
+const AI_REQUEST_TIMEOUT_MS = 90_000;
 const AI_MAX_ATTACHED_FILES = 5;
-/** Allow large normative PDFs (e.g. ISO 15189 ~5MB); still skip huge outliers. */
-const AI_MAX_FILE_BYTES = 6 * 1024 * 1024;
+
+const SUGGESTION_CACHE_TTL_MS = 1000 * 60 * 60 * 6;
+const suggestionCache = new Map<
+  string,
+  { expiresAt: number; suggestions: any[] }
+>();
 
 type AttachedQuizFile = {
   title: string;
@@ -357,7 +334,7 @@ const callAiQuizGenerate = async (params: {
   contextPayload: Record<string, unknown>;
   numQuestions: number;
   difficulty: string;
-  files: AttachedQuizFile[];
+  files?: AttachedQuizFile[];
   batchLabel?: string;
 }) => {
   const formData = new FormData();
@@ -366,8 +343,8 @@ const callAiQuizGenerate = async (params: {
   formData.append("difficulty", params.difficulty);
   formData.append("difficulty_level", "EXPERT");
 
-  for (const file of params.files) {
-    formData.append("files", file.buffer, {
+  for (const file of params.files || []) {
+    formData.append("file", file.buffer, {
       filename: file.filename,
       contentType: "application/pdf",
     });
@@ -381,7 +358,7 @@ const callAiQuizGenerate = async (params: {
         headers: formData.getHeaders(),
         maxBodyLength: Infinity,
         maxContentLength: Infinity,
-        timeout: 1000 * 60 * 5,
+        timeout: AI_REQUEST_TIMEOUT_MS,
       },
     );
     return aiResponse.data;
@@ -397,6 +374,10 @@ const callAiQuizGenerate = async (params: {
 };
 
 const generateQuiz = async (payload: any) => {
+  const reqStartMs = Date.now();
+  const timings: Record<string, unknown> = {
+    startedAt: new Date(reqStartMs).toISOString(),
+  };
   const { context, num_questions, difficulty, userId, guestId } = payload;
 
   let parsedContext: any = {};
@@ -448,50 +429,42 @@ const generateQuiz = async (payload: any) => {
   };
 
   const campaign = getActiveMasteryCampaign();
+  const requestedCount = Math.min(Number(num_questions) || 5, AI_MAX_QUESTIONS);
 
-  // 🔥 STEP 1: AI suggestion api
-  const suggestionRes = await axios.post(
-    `${process.env.AI_BASE_URL}/discovery/iso-suggestions/advanced`,
-    {
-      industry,
-      management_level,
-      department,
-      raci_profile: raciProfile,
-      context_instruction: [
-        "Suggest Must Know AND Good to Know ISO STANDARDS CATEGORY FAMILIES for this industry, management level, and department.",
-        "Must Know = core categories for the role (e.g. EHS → Environmental Management + Occupational Health & Safety).",
-        "Good to Know = supporting / integrated categories (e.g. for EHS also Quality Management, Auditing/19011, Risk Management/31000).",
-        "For EACH category, list multiple CURRENT-edition ISO standards from that family — never only one or two flagship numbers (never only 14001+45001).",
-        "Examples: Quality (9000/9001/9004/10000-series), Information Security (27000/27001/27002/27005/27007),",
-        "Environmental (14001/14004/…), OH&S (45001/45002/45003/45004), Artificial Intelligence (42001/42005/…).",
-        "Prefer the latest published edition year (e.g. ISO 14001:2026 over withdrawn ISO 14001:2015).",
-        "Return a diverse set covering at least 2–4 categories when the profile supports it.",
-        "Mastery Lab examines the WHOLE ISOBrain library category catalogs, not a single standard.",
-      ].join(" "),
-    },
-    { timeout: 1000 * 60 * 2 },
-  );
+  // Novelty + category catalog can load in parallel; check question bank immediately.
+  const tDbStart = Date.now();
+  const [priorHashes, allLibraryCategories] = await Promise.all([
+    loadPriorQuestionHashes({
+      userId: userId || null,
+      guestId: guestId || null,
+    }),
+    prisma.category.findMany({
+      where: { isoStandards: { some: { status: "ACTIVE" } } },
+      select: { id: true, name: true, slug: true },
+      orderBy: { order: "asc" },
+    }),
+  ]);
+  timings.historyLoadMs = Date.now() - tDbStart;
 
-  console.log(
-    "Suggestion API Response:",
-    JSON.stringify(suggestionRes.data, null, 2),
-  );
-
-  const suggestions = suggestionRes?.data?.suggestions || [];
-
-  if (!suggestions.length) {
-    throw new Error("No ISO suggestions found");
+  const tBankStart = Date.now();
+  const bankServed = await tryServeFromQuestionBank({
+    userId: userId || null,
+    guestId: guestId || null,
+    industry: String(industry),
+    management_level: String(management_level),
+    department: String(department),
+    count: requestedCount,
+    priorHashes,
+    campaignId: campaign.campaignId,
+    promptVersion: campaign.promptVersion,
+  });
+  timings.questionBankLookupMs = Date.now() - tBankStart;
+  if (bankServed) {
+    timings.totalMs = Date.now() - reqStartMs;
+    timings.servedFrom = "question_bank";
+    console.log("[MasteryQuizTiming]", JSON.stringify(timings));
+    return bankServed;
   }
-
-  // 🔥 normalize standards
-  const normalizedStandards = suggestions.map((s: any) =>
-    String(s.standard || "")
-      .replace(/\//g, "-")
-      .trim()
-      .toLowerCase(),
-  );
-
-  console.log("Normalized Standards:", normalizedStandards);
 
   // Prefer numeric ISO codes for matching (e.g. 22301, 55001).
   // Never treat edition years (1990–2100) as standard numbers — that attached wrong PDFs.
@@ -508,15 +481,148 @@ const generateQuiz = async (payload: any) => {
     if (bare?.[1] && !isEditionYear(bare[1])) return bare[1];
     return null;
   };
-  const isoNumbers = Array.from(
-    new Set(
-      normalizedStandards
-        .map((std: string) => extractIsoNumber(std))
-        .filter(Boolean) as string[],
-    ),
-  );
+  const extractEditionYear = (
+    title?: string | null,
+    version?: string | null,
+  ): number => {
+    const blob = `${title || ""} ${version || ""}`;
+    const years = Array.from(blob.matchAll(/\b(19|20)\d{2}\b/g))
+      .map((m) => Number(m[0]))
+      .filter((y) => y >= 1990 && y <= 2100);
+    return years.length ? Math.max(...years) : 0;
+  };
+  const extractIsoNumberFromTitle = (title: string): string | null => {
+    const labeled = title.match(
+      /\biso(?:\/iec|[\s-]*iec)?[\s-]*(\d{4,5})\b/i,
+    );
+    if (labeled?.[1] && !isEditionYear(labeled[1])) return labeled[1];
+    return null;
+  };
+  const titleOrFilters = (needles: string[]) =>
+    needles
+      .filter((n) => n && n.length >= 3)
+      .map((n) => ({
+        title: { contains: n, mode: "insensitive" as const },
+      }));
 
-  console.log("ISO numbers for matching:", isoNumbers);
+  // Resolve Must-Know & Good-to-Know library categories deterministically first;
+  // only call /discovery/iso-suggestions/advanced (with TTL cache) when no Must-Know matches.
+  let { mustKnow, goodToKnow } = pickMustKnowGoodToKnowCategories({
+    allCategories: allLibraryCategories,
+    suggestionMatchedCategoryIds: [],
+    industry: String(industry),
+    department: String(department),
+    mustKnowLimit: 2,
+    goodToKnowLimit: 3,
+  });
+
+  let normalizedStandards: string[] = [];
+  let isoNumbers: string[] = [];
+  let matchedDocumentsBySuggest: any[] = [];
+  let matchedStandardsBySuggest: any[] = [];
+
+  const getCachedSuggestions = async (): Promise<any[]> => {
+    const cacheKey = `${String(industry).toLowerCase()}|${String(management_level).toLowerCase()}|${String(department).toLowerCase()}`;
+    const hit = suggestionCache.get(cacheKey);
+    if (hit && hit.expiresAt > Date.now()) {
+      timings.aiSuggestCacheHit = true;
+      return hit.suggestions;
+    }
+    const tSuggestStart = Date.now();
+    const suggestionRes = await axios.post(
+      `${process.env.AI_BASE_URL}/discovery/iso-suggestions/advanced`,
+      {
+        industry,
+        management_level,
+        department,
+        raci_profile: raciProfile,
+      },
+      {
+        timeout: 45_000,
+      },
+    );
+    timings.aiSuggestMs = Date.now() - tSuggestStart;
+    const list = suggestionRes?.data?.suggestions || [];
+    if (list.length) {
+      suggestionCache.set(cacheKey, {
+        expiresAt: Date.now() + SUGGESTION_CACHE_TTL_MS,
+        suggestions: list,
+      });
+    }
+    return list;
+  };
+
+  if (mustKnow.length === 0) {
+    timings.aiSuggestUsed = true;
+    const suggestions = await getCachedSuggestions();
+    if (suggestions.length) {
+      normalizedStandards = suggestions.map((s: any) =>
+        String(s.standard || "")
+          .replace(/\//g, "-")
+          .trim()
+          .toLowerCase(),
+      );
+      isoNumbers = Array.from(
+        new Set(
+          normalizedStandards
+            .map((std: string) => extractIsoNumber(std))
+            .filter(Boolean) as string[],
+        ),
+      );
+      const matchNeedles = Array.from(
+        new Set(
+          [
+            ...isoNumbers,
+            ...isoNumbers.map((n) => `ISO ${n}`),
+            ...isoNumbers.map((n) => `ISO/${n}`),
+          ]
+            .map((s) => String(s || "").trim())
+            .filter(Boolean),
+        ),
+      );
+      if (matchNeedles.length) {
+        const [docsFound, stdsFound] = await Promise.all([
+          prisma.document.findMany({
+            where: { status: "ACTIVE", OR: titleOrFilters(matchNeedles) },
+            include: { category: { select: { id: true, name: true } } },
+            take: 30,
+          }),
+          prisma.iSOStandard.findMany({
+            where: { status: "ACTIVE", OR: titleOrFilters(matchNeedles) },
+            include: { category: { select: { id: true, name: true } } },
+            take: 40,
+          }),
+        ]);
+        matchedDocumentsBySuggest = docsFound;
+        matchedStandardsBySuggest = stdsFound;
+        const categoryHitCount = new Map<string, number>();
+        for (const s of stdsFound) {
+          if (!s.categoryId) continue;
+          categoryHitCount.set(
+            s.categoryId,
+            (categoryHitCount.get(s.categoryId) || 0) + 1,
+          );
+        }
+        const rankedMatchedCategoryIds = Array.from(
+          categoryHitCount.keys(),
+        ).sort(
+          (a, b) =>
+            (categoryHitCount.get(b) || 0) - (categoryHitCount.get(a) || 0),
+        );
+        ({ mustKnow, goodToKnow } = pickMustKnowGoodToKnowCategories({
+          allCategories: allLibraryCategories,
+          suggestionMatchedCategoryIds: rankedMatchedCategoryIds,
+          industry: String(industry),
+          department: String(department),
+          mustKnowLimit: 2,
+          goodToKnowLimit: 3,
+        }));
+      }
+    }
+  } else {
+    timings.aiSuggestMs = 0;
+    timings.aiSuggestSkipped = true;
+  }
 
   type SourceFile = {
     title: string;
@@ -542,33 +648,6 @@ const generateQuiz = async (payload: any) => {
     };
   };
 
-  const titleOrFilters = (needles: string[]) =>
-    needles
-      .filter((n) => n && n.length >= 3)
-      .map((n) => ({
-        title: { contains: n, mode: "insensitive" as const },
-      }));
-
-  /** Prefer newest edition year in title/version (e.g. 2026 over 2015). */
-  const extractEditionYear = (
-    title?: string | null,
-    version?: string | null,
-  ): number => {
-    const blob = `${title || ""} ${version || ""}`;
-    const years = Array.from(blob.matchAll(/\b(19|20)\d{2}\b/g))
-      .map((m) => Number(m[0]))
-      .filter((y) => y >= 1990 && y <= 2100);
-    return years.length ? Math.max(...years) : 0;
-  };
-
-  const extractIsoNumberFromTitle = (title: string): string | null => {
-    const labeled = title.match(
-      /\biso(?:\/iec|[\s-]*iec)?[\s-]*(\d{4,5})\b/i,
-    );
-    if (labeled?.[1] && !isEditionYear(labeled[1])) return labeled[1];
-    return null;
-  };
-
   const scoreSourceTitle = (
     title: string,
     version?: string | null,
@@ -586,140 +665,55 @@ const generateQuiz = async (payload: any) => {
         matchedSuggestion = true;
       }
     }
-    // Strongly prefer suggestion-matched standards over unrelated category fill
     if (matchedSuggestion) score += 100;
-    // Prefer requirements MSS titles over certification-body / guidance-only docs
     if (/\brequirements\b/i.test(t) && !/\bcertification of\b/i.test(t)) {
       score += 12;
     }
     if (/\bcertification of\b|\bbodies providing\b/i.test(t)) score -= 20;
-    // Strongly prefer newer editions so withdrawn years (e.g. 14001:2015) lose to 2026
     const editionYear = extractEditionYear(title, version);
     if (editionYear >= 1990) score += editionYear - 1990;
     return score;
   };
 
-  // Compact needles: ISO numbers + "ISO 9001" — avoid full suggestion strings / years
-  const matchNeedles = Array.from(
-    new Set(
-      [...isoNumbers, ...isoNumbers.map((n) => `ISO ${n}`), ...isoNumbers.map((n) => `ISO/${n}`)]
-        .map((s) => String(s || "").trim())
-        .filter(Boolean),
-    ),
-  );
-
-  // 🔥 STEP 2: match Documents Library
-  let documents = matchNeedles.length
-    ? await prisma.document.findMany({
-        where: {
-          status: "ACTIVE",
-          OR: titleOrFilters(matchNeedles),
-        },
-        take: 30,
-      })
-    : [];
-
-  // Rank by ISO number hit + newest edition year; drop unrelated year/noise matches
-  documents = documents
-    .map((d) => ({
-      row: d,
-      score: scoreSourceTitle(d.title, d.version),
-    }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.row);
-
-  console.log(
-    "Matched Documents:",
-    documents.map((d) => d.title),
-  );
-
-  // 🔥 STEP 3: also match Standards Library (ISOStandard) — primary store for PDFs
-  let standards = matchNeedles.length
-    ? await prisma.iSOStandard.findMany({
-        where: {
-          status: "ACTIVE",
-          OR: titleOrFilters(matchNeedles),
-        },
-        include: { category: { select: { id: true, name: true } } },
-        take: 40,
-      })
-    : [];
-
-  standards = standards
-    .map((s) => ({ row: s, score: scoreSourceTitle(s.title, null) }))
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map((x) => x.row);
-
-  console.log(
-    "Matched ISOStandards:",
-    standards.map((s) => s.title),
-  );
-
-  // Client requirement: Must Know / Good to Know = full ISOBrain library CATEGORIES
-  // (every ACTIVE standard on that category page), not one flagship ISO number.
-  const matchedCategoryIds = Array.from(
-    new Set(
-      standards
-        .map((s) => s.categoryId)
-        .filter((id): id is string => Boolean(id)),
-    ),
-  );
-
-  // Rank suggestion-matched categories by hit count
-  const categoryHitCount = new Map<string, number>();
-  for (const s of standards) {
-    if (!s.categoryId) continue;
-    categoryHitCount.set(
-      s.categoryId,
-      (categoryHitCount.get(s.categoryId) || 0) + 1,
-    );
-  }
-  const rankedMatchedCategoryIds = [...matchedCategoryIds].sort(
-    (a, b) => (categoryHitCount.get(b) || 0) - (categoryHitCount.get(a) || 0),
-  );
-
-  // All library categories that have ACTIVE standards (website category list)
-  const allLibraryCategories = await prisma.category.findMany({
-    where: { isoStandards: { some: { status: "ACTIVE" } } },
-    select: { id: true, name: true, slug: true },
-    orderBy: { order: "asc" },
-  });
-
-  const { mustKnow, goodToKnow } = pickMustKnowGoodToKnowCategories({
-    allCategories: allLibraryCategories,
-    suggestionMatchedCategoryIds: rankedMatchedCategoryIds,
-    industry: String(industry),
-    department: String(department),
-    mustKnowLimit: 2,
-    goodToKnowLimit: 3,
-  });
-
   const mustKnowCategoryIds = mustKnow.map((c) => c.id);
   const goodToKnowCategoryIds = goodToKnow.map((c) => c.id);
-
   const portfolioCategoryIds = Array.from(
     new Set([...mustKnowCategoryIds, ...goodToKnowCategoryIds]),
   );
 
-  // Load the FULL category catalogs (same scope as website category pages)
   let categoryExpanded: Array<{
     title: string;
     fileUrl: string | null;
     categoryId: string | null;
     category?: { id: string; name: string } | null;
   }> = [];
+  let documents: any[] = matchedDocumentsBySuggest;
+  const standards: any[] = matchedStandardsBySuggest;
+
   if (portfolioCategoryIds.length) {
-    categoryExpanded = await prisma.iSOStandard.findMany({
-      where: {
-        status: "ACTIVE",
-        categoryId: { in: portfolioCategoryIds },
-      },
-      include: { category: { select: { id: true, name: true } } },
-      orderBy: { updatedAt: "desc" },
-      take: 200,
-    });
+    const [catStds, catDocs] = await Promise.all([
+      prisma.iSOStandard.findMany({
+        where: {
+          status: "ACTIVE",
+          categoryId: { in: portfolioCategoryIds },
+        },
+        include: { category: { select: { id: true, name: true } } },
+        orderBy: { updatedAt: "desc" },
+        take: 200,
+      }),
+      documents.length
+        ? Promise.resolve(documents)
+        : prisma.document.findMany({
+            where: {
+              status: "ACTIVE",
+              categoryId: { in: portfolioCategoryIds },
+            },
+            include: { category: { select: { id: true, name: true } } },
+            take: 30,
+          }),
+    ]);
+    categoryExpanded = catStds;
+    documents = catDocs;
   }
 
   console.log(
@@ -758,7 +752,7 @@ const generateQuiz = async (payload: any) => {
       fileUrl: d.fileUrl,
       version: d.version,
       categoryId: d.categoryId,
-      categoryName: null as string | null,
+      categoryName: (d as any).category?.name || null,
     })),
   ]) {
     const src = toSource({
@@ -964,7 +958,7 @@ const generateQuiz = async (payload: any) => {
   }
 
   const roleFocus = resolveRoleFocus(String(management_level));
-  const requestedCount = Math.min(Number(num_questions) || 5, 30);
+  timings.dbMatchAndCatalogMs = Date.now() - tDbStart;
 
   const mustKnowSources = selectedFiles.filter((f) =>
     mustKnowCategoryIds.includes(String(f.categoryId || "")),
@@ -981,6 +975,18 @@ const generateQuiz = async (payload: any) => {
       ].filter(Boolean),
     ),
   );
+  if (!normalizedStandards.length) {
+    normalizedStandards = selectedFiles
+      .slice(0, 8)
+      .map((f) => f.title.toLowerCase());
+    isoNumbers = Array.from(
+      new Set(
+        selectedFiles
+          .map((f) => extractIsoNumberFromTitle(f.title))
+          .filter(Boolean) as string[],
+      ),
+    );
+  }
   const mustKnowCount = Math.max(1, Math.round(requestedCount * (2 / 3)));
   const goodToKnowCount = Math.max(0, requestedCount - mustKnowCount);
   const ragHint = {
@@ -994,43 +1000,10 @@ const generateQuiz = async (payload: any) => {
     good_to_know_standards: goodToKnowSources.map((f) => f.title),
     category_standard_catalog: categoryStandardCatalog,
     iso_standard_categories: isoStandardCategories,
-    instruction: [
-      "Ground every question in the attached ISO source text and the ISOBrain category catalogs.",
-      "Must Know / Good to Know are CATEGORY FAMILIES — use the whole catalog of each category (all standards on that library page), not one ISO number.",
-      `Target about ${mustKnowCount} questions from Must Know categories and ${goodToKnowCount} from Good to Know categories.`,
-      "Within each category, distribute across multiple standards (foundational + requirements + guidance) so learners discover unfamiliar standards.",
-      "Cite ONLY the latest editions listed in category_standard_catalog / attached PDFs.",
-      "Do not invent lengthy workplace crisis scenarios.",
-    ].join(" "),
   };
 
-  // Novelty: skip stems already shown to this user/guest
-  const priorHashes = await loadPriorQuestionHashes({
-    userId: userId || null,
-    guestId: guestId || null,
-  });
+  const tPromptStart = Date.now();
 
-  // Instant-serve path: only active-campaign bank items (legacy scenario bank blocked)
-  const bankServed = await tryServeFromQuestionBank({
-    userId: userId || null,
-    guestId: guestId || null,
-    industry: String(industry),
-    management_level: String(management_level),
-    department: String(department),
-    count: requestedCount,
-    priorHashes,
-    campaignId: campaign.campaignId,
-    promptVersion: campaign.promptVersion,
-  });
-  if (bankServed) {
-    return bankServed;
-  }
-
-  // EXPERT intent is always explicit — even when AI API difficulty enum is "professional"
-  // Full category catalogs (website parity) — do not truncate; AI must see every child standard
-  const catalogSummary = Object.entries(categoryStandardCatalog)
-    .map(([cat, titles]) => `${cat}: ${(titles as string[]).join(" | ")}`)
-    .join(" || ");
   const catalogIsoNumbers = Array.from(
     new Set(
       Object.values(categoryStandardCatalog)
@@ -1040,17 +1013,15 @@ const generateQuiz = async (payload: any) => {
     ),
   ).sort();
   const standardsCoveragePlan = catalogIsoNumbers.length
-    ? `Rotate cited standards across these ISO numbers from the category catalogs (roughly equal share; no single flagship may dominate): ${catalogIsoNumbers.map((n) => `ISO ${n}`).join(", ")}.`
+    ? `Rotate cited standards across: ${catalogIsoNumbers.map((n) => `ISO ${n}`).join(", ")} (cap any single ISO at ~1/6).`
     : "Rotate cited standards across every title in category_standard_catalog.";
   const contextPayload: Record<string, unknown> = {
     ...parsedContext,
     campaign_id: campaign.campaignId,
     prompt_version: campaign.promptVersion,
     exam_mode: "knowledge_based",
-    raci_profile: raciProfile,
     exam_level: String(management_level),
     role_focus: roleFocus,
-    suggestedStandards: normalizedStandards,
     must_know_categories: mustKnowCategoryNames,
     good_to_know_categories: goodToKnowCategoryNames,
     iso_standard_categories: isoStandardCategories,
@@ -1065,150 +1036,44 @@ const generateQuiz = async (payload: any) => {
       version: f.version || null,
       category: f.categoryName || null,
     })),
-    rag_retrieval: ragHint,
-    avoid_question_hashes: Array.from(priorHashes).slice(0, 40),
+    avoid_question_hashes: Array.from(priorHashes).slice(0, 30),
     difficulty_level: "EXPERT",
-    difficulty_intent:
-      "professionally challenging ISO competency examination with balanced domains",
     difficulty_instructions: [
       EXPERT_DIFFICULTY_INSTRUCTIONS,
       roleFocus,
-      `Industry: ${industry}. Must Know category families: ${mustKnowCategoryNames.join(", ") || "from catalog"}. Good to Know category families: ${goodToKnowCategoryNames.join(", ") || "adjacent"}.`,
-      `Target ~${mustKnowCount} Must Know + ~${goodToKnowCount} Good to Know questions.`,
+      `Industry: ${industry}. Target ~${mustKnowCount} from Must Know (${mustKnowCategoryNames.join(", ") || "catalog"}) and ~${goodToKnowCount} from Good to Know (${goodToKnowCategoryNames.join(", ") || "supporting"}).`,
       standardsCoveragePlan,
-      "CRITICAL: Do NOT produce an exam that is mostly one standard (e.g. only ISO 15189, only ISO/IEC 27001, or only ISO 9001). Use the WHOLE category family as on isobrain.ai library category pages. Cap any single ISO number at roughly 1/6 of the exam.",
-      `CRITICAL: Include roughly ${Math.round(MASTERY_MIN_AUDIT_RATIO * 100)}–${Math.round(MASTERY_MAX_AUDIT_RATIO * 100)}% auditing-domain items when the standards support them (not zero; not a majority). Deliberately cover performance evaluation, planning/change, and continual improvement alongside implementation, risk, leadership, and operations.`,
-      `ISOBrain library category catalogs (latest editions only — cite these years): ${catalogSummary || "see attached PDFs"}.`,
-      "Never cite outdated editions (e.g. ISO 14001:2015) when a newer library edition exists (e.g. ISO 14001:2026).",
     ].join(" "),
-    purpose:
-      "ISO Mastery Lab competency examination across full ISOBrain library CATEGORY FAMILIES (Must Know + Good to Know): balanced domains (not audit-dominated), clause-grounded, anti-guessable distractors, latest editions only.",
-    timestamp: Date.now(),
   };
+  timings.promptBuildMs = Date.now() - tPromptStart;
+  timings.pdfDownloadMs = 0;
+  timings.attachedPdfBytes = 0;
 
-  // Target requested count; over-request within AI max for filter headroom.
-  // Single 30-Q AI calls often return empty JSON — generate in safe batches instead.
-  const generateCount = Math.min(
-    AI_MAX_QUESTIONS,
-    Math.max(requestedCount, Math.ceil(requestedCount * 1.2)),
+  // Plan parallel batches so LLM output tokens decode concurrently (~25-35s vs ~128s sequential).
+  const batchCount =
+    requestedCount <= 12
+      ? 1
+      : requestedCount <= 22
+        ? 2
+        : AI_PARALLEL_BATCH_COUNT_LARGE;
+  const totalOverRequest = Math.max(
+    requestedCount,
+    Math.ceil(requestedCount * 1.34),
   );
-
-  // 🔥 download source PDFs once (reuse across batches).
-  // Walk the pool until we successfully attach AI_MAX_ATTACHED_FILES
-  // (retries once on transient socket failures).
-  const attachedFiles: AttachedQuizFile[] = [];
-  const downloadOne = async (
-    file: SourceFile,
-    attempt = 1,
-  ): Promise<AttachedQuizFile | null> => {
-    if (!file.fileUrl) return null;
-    try {
-      console.log(
-        attempt > 1
-          ? `Retrying download (${attempt}): ${file.title}`
-          : `Downloading File: ${file.fileUrl}`,
-      );
-      const fileRes = await axios.get(file.fileUrl, {
-        responseType: "arraybuffer",
-        timeout: 1000 * 40,
-        maxContentLength: 25 * 1024 * 1024,
-      });
-      const buffer = Buffer.from(fileRes.data);
-      if (!buffer.length) {
-        console.warn("Skipping empty file:", file.title);
-        return null;
-      }
-      if (buffer.length > AI_MAX_FILE_BYTES) {
-        console.warn(
-          `Skipping oversized file (${Math.round(buffer.length / 1024)}KB):`,
-          file.title,
-        );
-        return null;
-      }
-      const safeName = String(file.title || "document")
-        .replace(/[^\w.\-]+/g, "_")
-        .slice(0, 80);
-      return {
-        title: file.title,
-        buffer,
-        filename: `${safeName}.pdf`,
-      };
-    } catch (downloadErr: any) {
-      const msg = downloadErr?.message || String(downloadErr);
-      if (attempt < 2 && /hang up|ECONNRESET|ETIMEDOUT|timeout/i.test(msg)) {
-        await new Promise((r) => setTimeout(r, 800));
-        return downloadOne(file, attempt + 1);
-      }
-      console.warn("Skipping failed document download:", file.title, msg);
-      return null;
-    }
-  };
-
-  for (const file of selectedFiles) {
-    if (attachedFiles.length >= AI_MAX_ATTACHED_FILES) break;
-    const got = await downloadOne(file);
-    if (got) attachedFiles.push(got);
-  }
-
-  // If every candidate was oversized, retry with the smallest downloaded candidate
-  if (!attachedFiles.length) {
-    for (const file of selectedFiles) {
-      if (!file.fileUrl) continue;
-      try {
-        const fileRes = await axios.get(file.fileUrl, {
-          responseType: "arraybuffer",
-          timeout: 1000 * 25,
-          maxContentLength: 25 * 1024 * 1024,
-        });
-        const buffer = Buffer.from(fileRes.data);
-        if (!buffer.length) continue;
-        const safeName = String(file.title || "document")
-          .replace(/[^\w.\-]+/g, "_")
-          .slice(0, 80);
-        attachedFiles.push({
-          title: file.title,
-          buffer,
-          filename: `${safeName}.pdf`,
-        });
-        break;
-      } catch {
-        /* try next */
-      }
-    }
-  }
-
-  console.log(
-    `Attached ${attachedFiles.length} document(s) for quiz generation`,
+  const perBatchSize = Math.min(
+    AI_SAFE_BATCH_SIZE,
+    Math.ceil(totalOverRequest / batchCount),
   );
-
-  if (!attachedFiles.length) {
-    throw new Error(
-      "Unable to download any matched ISO source documents. Cannot generate clause-grounded questions without source material.",
-    );
-  }
-
-  // 🔥 STEP 5: generate quiz in safe batches (15-Q chunks) to avoid OpenAI empty-JSON 500s
-  const rawQuestions: any[] = [];
-  let lastAiPayload: any = {};
-  let remaining = generateCount;
-  let batchIndex = 0;
-
-  while (remaining > 0) {
-    batchIndex += 1;
-    const batchSize = Math.min(AI_SAFE_BATCH_SIZE, remaining);
-    const batchLabel = `batch ${batchIndex}, n=${batchSize}`;
-    console.log(`[MasteryQuiz] Generating ${batchLabel}…`);
-
-    // Split catalog ISO numbers across batches so flagships (e.g. 15189) cannot monopolize
-    const batchCountApprox = Math.max(
-      1,
-      Math.ceil(generateCount / AI_SAFE_BATCH_SIZE),
-    );
+  const batchSpecs = Array.from({ length: batchCount }, (_, i) => {
+    const batchNumber = i + 1;
     const chunkSize = Math.max(
       1,
-      Math.ceil(catalogIsoNumbers.length / batchCountApprox),
+      Math.ceil(catalogIsoNumbers.length / batchCount),
     );
-    const focusStart = ((batchIndex - 1) * chunkSize) % Math.max(1, catalogIsoNumbers.length);
+    const focusStart =
+      catalogIsoNumbers.length > 0
+        ? (i * chunkSize) % catalogIsoNumbers.length
+        : 0;
     let batchFocusIso =
       catalogIsoNumbers.length <= 3
         ? catalogIsoNumbers
@@ -1217,75 +1082,131 @@ const generateQuiz = async (payload: any) => {
       batchFocusIso = catalogIsoNumbers.slice(0, chunkSize);
     }
     const batchFocusInstruction = batchFocusIso.length
-      ? `This batch MUST cite these standards from the category catalogs (latest editions only), roughly evenly: ${batchFocusIso.map((n) => `ISO ${n}`).join(", ")}. HARD RULE: do not make more than ~20% of this batch about any single ISO number (especially not only ISO 15189 / 9001 / 27001 / 14001 / 45001). Prefer direct knowledge stems naming standard+clause.`
+      ? `Batch ${batchNumber}/${batchCount}: focus evenly on ${batchFocusIso.map((n) => `ISO ${n}`).join(", ")} (latest editions in catalog only).`
       : standardsCoveragePlan;
+    return {
+      batchIndex: batchNumber,
+      batchSize: perBatchSize,
+      batchFocusIso,
+      batchFocusInstruction,
+    };
+  });
 
+  const tAiTotalStart = Date.now();
+  const runBatch = async (spec: (typeof batchSpecs)[0]) => {
+    const tBatchStart = Date.now();
+    let retries = 0;
+    const batchLabel = `batch ${spec.batchIndex}/${batchCount}, n=${spec.batchSize}`;
+    const makeCtx = (retry = false) => ({
+      ...contextPayload,
+      batch_index: spec.batchIndex,
+      batch_focus_iso_numbers: spec.batchFocusIso,
+      ...(retry ? { retry: true } : {}),
+      difficulty_instructions: `${contextPayload.difficulty_instructions} ${spec.batchFocusInstruction}`,
+      timestamp: Date.now(),
+    });
     let batchData: any;
     try {
       batchData = await callAiQuizGenerate({
-        contextPayload: {
-          ...contextPayload,
-          batch_index: batchIndex,
-          batch_focus_iso_numbers: batchFocusIso,
-          difficulty_instructions: [
-            contextPayload.difficulty_instructions,
-            batchFocusInstruction,
-          ].join(" "),
-          timestamp: Date.now(),
-        },
-        numQuestions: batchSize,
+        contextPayload: makeCtx(false),
+        numQuestions: spec.batchSize,
         difficulty: resolvedDifficulty,
-        files: attachedFiles,
         batchLabel,
       });
     } catch (batchErr: any) {
       const msg = String(batchErr?.message || batchErr);
-      // One retry with a smaller chunk — keep multi-file attach so category diversity survives
-      if (isEmptyAiJsonError(msg) && batchSize > 5) {
-        const retrySize = Math.min(5, batchSize);
+      const isTransient = /socket hang up|ECONNRESET|ETIMEDOUT|ECONNABORTED/i.test(msg);
+      if (isEmptyAiJsonError(msg) && spec.batchSize > 5) {
+        retries += 1;
+        const retrySize = Math.min(5, spec.batchSize);
         console.warn(
           `[MasteryQuiz] Empty AI JSON on ${batchLabel}; retrying with n=${retrySize}`,
         );
         batchData = await callAiQuizGenerate({
-          contextPayload: {
-            ...contextPayload,
-            batch_index: batchIndex,
-            batch_focus_iso_numbers: batchFocusIso,
-            retry: true,
-            difficulty_instructions: [
-              contextPayload.difficulty_instructions,
-              batchFocusInstruction,
-            ].join(" "),
-            timestamp: Date.now(),
-          },
+          contextPayload: makeCtx(true),
           numQuestions: retrySize,
           difficulty: resolvedDifficulty,
-          files: attachedFiles,
           batchLabel: `${batchLabel} retry`,
+        });
+      } else if (isTransient) {
+        retries += 1;
+        console.warn(
+          `[MasteryQuiz] Transient network error on ${batchLabel} (${msg}); retrying once`,
+        );
+        batchData = await callAiQuizGenerate({
+          contextPayload: makeCtx(true),
+          numQuestions: spec.batchSize,
+          difficulty: resolvedDifficulty,
+          batchLabel: `${batchLabel} net-retry`,
         });
       } else {
         throw batchErr;
       }
     }
-
-    lastAiPayload = batchData || {};
-    const batchQuestions = Array.isArray(batchData?.questions)
+    const questions = Array.isArray(batchData?.questions)
       ? batchData.questions
       : [];
-    rawQuestions.push(...batchQuestions);
-    remaining -= batchSize;
+    return {
+      batchIndex: spec.batchIndex,
+      requested: spec.batchSize,
+      retries,
+      ms: Date.now() - tBatchStart,
+      returned: questions.length,
+      batchData,
+      questions,
+    };
+  };
 
-    if (!batchQuestions.length) {
-      console.warn(
-        `[MasteryQuiz] ${batchLabel} returned 0 questions; stopping further batches`,
-      );
-      break;
+  const settled = await Promise.allSettled(batchSpecs.map(runBatch));
+  const aiBatches: Array<{
+    batchIndex: number;
+    requested: number;
+    retries: number;
+    ms: number;
+    returned: number;
+    error?: string;
+  }> = [];
+  const rawQuestions: any[] = [];
+  let lastAiPayload: any = {};
+
+  settled.forEach((res, idx) => {
+    const spec = batchSpecs[idx];
+    if (res.status === "fulfilled") {
+      lastAiPayload = res.value.batchData || lastAiPayload;
+      rawQuestions.push(...res.value.questions);
+      aiBatches.push({
+        batchIndex: res.value.batchIndex,
+        requested: res.value.requested,
+        retries: res.value.retries,
+        ms: res.value.ms,
+        returned: res.value.returned,
+      });
+    } else {
+      const errMsg = String(res.reason?.message || res.reason || "Batch failed");
+      aiBatches.push({
+        batchIndex: spec.batchIndex,
+        requested: spec.batchSize,
+        retries: 0,
+        ms: Date.now() - tAiTotalStart,
+        returned: 0,
+        error: errMsg,
+      });
     }
+  });
+
+  if (!rawQuestions.length) {
+    const firstErr = aiBatches.find((b) => b.error)?.error;
+    throw new Error(firstErr || "Quiz generation failed across all batches");
   }
+
+  const batchIndex = batchCount;
+  timings.aiGenerationTotalMs = Date.now() - tAiTotalStart;
+  timings.aiBatches = aiBatches;
+  const tPostStart = Date.now();
 
   // Newest library edition year per ISO number (reject/repair outdated citations)
   const newestYearByIso = new Map<string, number>();
-  for (const src of selectedFiles) {
+  for (const src of newestCatalog) {
     const n = extractIsoNumberFromTitle(src.title);
     if (!n) continue;
     const y = extractEditionYear(src.title, src.version);
@@ -1476,7 +1397,7 @@ const generateQuiz = async (payload: any) => {
     goodToKnowCategories: goodToKnowCategoryNames,
     isoStandardCategories: isoStandardCategories,
     categoryStandardCatalog: categoryStandardCatalog,
-    sourceDocuments: attachedFiles.map((f) => f.title),
+    sourceDocuments: selectedFiles.slice(0, AI_MAX_ATTACHED_FILES).map((f) => f.title),
     difficulty: resolvedDifficulty,
     difficulty_level: "EXPERT",
     knowledge_categories_framework: [...MASTERY_KNOWLEDGE_CATEGORIES],
@@ -1580,9 +1501,17 @@ const generateQuiz = async (payload: any) => {
     lastAiPayload?.quiz_title || lastAiPayload?.title || "",
   ).trim();
   const quizTitle =
-    !aiTitle || isSingleStandardExamTitle(aiTitle)
+    batchCount > 1 || !aiTitle || isSingleStandardExamTitle(aiTitle)
       ? categoryFamilyTitle
       : aiTitle;
+
+  timings.postProcessAndPersistMs = Date.now() - tPostStart;
+  timings.totalMs = Date.now() - reqStartMs;
+  timings.requestedCount = requestedCount;
+  timings.generatedCount = rawQuestions.length;
+  timings.publishedCount = clientQuestions.length;
+  timings.servedFrom = "live_generate";
+  console.log("[MasteryQuizTiming]", JSON.stringify(timings));
 
   return {
     ...lastAiPayload,
@@ -1595,6 +1524,7 @@ const generateQuiz = async (payload: any) => {
       quiz_title: quizTitle,
       mustKnowCategories: mustKnowCategoryNames,
       goodToKnowCategories: goodToKnowCategoryNames,
+      timings,
     },
     validation: metadata.validation,
     served_from: "live_generate",
