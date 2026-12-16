@@ -8,6 +8,7 @@ import {
   sumVideoDurationsSeconds,
 } from "../../../helpars/learningDuration";
 import { ActivityService } from "../Activity/activity.service";
+import { academyCourseHref as buildAcademyCourseHref } from "../../../helpars/publicFrontendUrl";
 
 function uniqueByCourseId<T extends { courseId: string }>(rows: T[]): T[] {
   const seen = new Set<string>();
@@ -30,12 +31,13 @@ const clampProgress = (value: number) =>
   Math.min(100, Math.max(0, Math.round(value)));
 
 /** Absolute Academy player URL on the marketing site (dashboard has no player). */
-const academyCourseHref = (courseId: string, lang = "en") => {
-  const base = (
-    process.env.FRONTEND_URL || "https://isobrain.ai"
-  ).replace(/\/+$/, "");
-  return `${base}/${lang}/academy/${encodeURIComponent(courseId)}`;
-};
+const academyCourseHref = (courseId: string, lang = "en") =>
+  buildAcademyCourseHref(
+    courseId,
+    process.env.FRONTEND_URL,
+    process.env.NODE_ENV,
+    lang,
+  );
 
 /**
  * Phase 2: Learning time = sum of ActivitySession.activeSeconds (heartbeat engine).

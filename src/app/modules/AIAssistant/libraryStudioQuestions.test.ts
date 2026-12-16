@@ -103,3 +103,48 @@ test("libraryQuestionFingerprint is stable and index-independent", () => {
   assert.equal(a, b);
   assert.ok(a.length > 5);
 });
+
+test("parseGeneratedStarterQuestions preserves all six supported languages including Arabic and Hindi", () => {
+  const samples: Record<string, string[]> = {
+    en: [
+      "What are the core requirements for compliance management?",
+      "How does this standard govern audit objectivity?",
+      "What documented information must be maintained?",
+    ],
+    fr: [
+      "Quelles sont les exigences clés de cette norme ?",
+      "Comment l'organisation doit-elle démontrer la conformité ?",
+      "Quelles informations documentées doivent être tenues à jour ?",
+    ],
+    es: [
+      "¿Cuáles son los requisitos clave de este sistema de gestión?",
+      "¿Cómo se evalúa la competencia del equipo auditor?",
+      "¿Qué información documentada exige la norma mantener?",
+    ],
+    it: [
+      "Quali sono i requisiti principali di questa norma ISO?",
+      "Come deve essere gestita l'imparzialità negli audit?",
+      "Quali informazioni documentate devono essere conservate?",
+    ],
+    ar: [
+      "ما هي المتطلبات الأساسية لنظام إدارة الامتثال؟",
+      "كيف تضمن الهيئة استقلالية فريق التدقيق؟",
+      "ما هي المعلومات الموثقة المطلوبة بموجب هذه المواصفة؟",
+    ],
+    hi: [
+      "अनुपालन प्रबंधन प्रणाली की मुख्य आवश्यकताएँ क्या हैं?",
+      "ऑडिट प्रक्रिया में निष्पक्षता कैसे सुनिश्चित की जाती है?",
+      "मानक के अनुसार कौन-सी प्रलेखित जानकारी बनाए रखनी आवश्यक है?",
+    ],
+  };
+
+  for (const [locale, questions] of Object.entries(samples)) {
+    const md = questions.map((q, i) => `${i + 1}. ${q}`).join("\n");
+    const parsed = parseGeneratedStarterQuestions(md, 5);
+    assert.equal(
+      parsed.length,
+      questions.length,
+      `Expected ${questions.length} starter questions preserved for locale=${locale}, got ${parsed.length}`,
+    );
+  }
+});

@@ -4,7 +4,10 @@ import sendResponse from "../../../shared/sendResponse";
 import { AIAssistantService } from "./aiassistant.service";
 import ApiError from "../../../errors/ApiErrors";
 import prisma from "../../../shared/prisma";
-import { applyRequestLocaleToBody } from "../../../helpars/locales";
+import {
+  applyRequestLocaleToBody,
+  resolveContentRequestLocale,
+} from "../../../helpars/locales";
 
 /** Attach header-derived locale when body has no explicit language/locale. */
 function withRequestLocale<T extends Record<string, unknown>>(req: {
@@ -143,10 +146,12 @@ const getChatHistory = catchAsync(async (req, res) => {
 const getSessionsByISO = catchAsync(async (req, res) => {
   const userId = req.user?.id;
   const { isoStandardId } = req.params;
+  const locale = resolveContentRequestLocale(req);
 
   const result = await AIAssistantService.getSessionsByISO(
     userId,
     isoStandardId,
+    locale,
   );
 
   sendResponse(res, {

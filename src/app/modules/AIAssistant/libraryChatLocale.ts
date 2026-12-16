@@ -4,8 +4,12 @@
  * Citations / document IDs / clause refs must never be rewritten by MT.
  */
 
-import { buildLocaleOutputInstructions, resolveAiLanguage } from "../../../helpars/locales";
-import { translateText } from "../../../helpars/translationService";
+import {
+  buildLocaleOutputInstructions,
+  normalizeLocale,
+  resolveAiLanguage,
+} from "../../../helpars/locales";
+import { translateBatch, translateText } from "../../../helpars/translationService";
 import {
   aiLanguageToAppLocale,
   looksLikeEnglishMarkdown,
@@ -64,13 +68,171 @@ export async function maybeTranslateLibraryChatMarkdown(
 }
 
 /**
+ * Detect short English questions, follow-up chips, or session titles (< 40 chars or
+ * short single sentences) that `looksLikeEnglishMarkdown` intentionally skips.
+ */
+export function looksLikeEnglishShortText(content: string): boolean {
+  const text = String(content || "").trim();
+  if (text.length < 4) return false;
+  // Non-Latin scripts (Arabic, Devanagari, CJK, Cyrillic) or accented Latin diacritics
+  // indicate already-localized text (not English).
+  if (/[\u0600-\u06FF\u0900-\u097F\u00C0-\u024F]/.test(text)) return false;
+
+  const sample = text.toLowerCase();
+  const frenchOrSpanishOrItalian = (
+    sample.match(
+      /\b(les|des|une|pour|avec|dans|cette|los|las|una|para|con|esta|como|que|gli|delle|per|questa|come|quali|cosa)\b/g,
+    ) || []
+  ).length;
+  if (frenchOrSpanishOrItalian >= 2) return false;
+
+  const englishSignals = (
+    sample.match(
+      /\b(what|how|why|which|when|where|who|the|and|of|to|for|with|this|that|is|are|was|were|be|been|do|does|did|can|could|should|must|shall|in|on|an|a|during|audit|common|small|organisation|organization|documentation|required|evidence|creating|generating|explaining|suggested|questions|summary|notes|quiz|flashcards|new|chat|session)\b/g,
+    ) || []
+  ).length;
+  return englishSignals >= 2;
+}
+
+const CANONICAL_LIBRARY_SESSION_LABELS: Record<
+  string,
+  Record<string, string>
+> = {
+  "Generating notes…": {
+    es: "Generando notas…",
+    fr: "Génération des notes…",
+    it: "Generazione appunti…",
+    ar: "جارٍ إنشاء الملاحظات…",
+    hi: "नोट्स तैयार किए जा रहे हैं…",
+  },
+  "Creating summary…": {
+    es: "Creando resumen…",
+    fr: "Création du résumé…",
+    it: "Creazione riepilogo…",
+    ar: "جارٍ إنشاء الملخص…",
+    hi: "सारांश तैयार किया जा रहा है…",
+  },
+  "Suggested questions": {
+    es: "Preguntas sugeridas",
+    fr: "Questions suggérées",
+    it: "Domande suggerite",
+    ar: "أسئلة مقترحة",
+    hi: "सुझाए गए प्रश्न",
+  },
+  "Generating questions…": {
+    es: "Generando preguntas…",
+    fr: "Génération des questions…",
+    it: "Generazione domande…",
+    ar: "جارٍ إنشاء الأسئلة…",
+    hi: "प्रश्न तैयार किए जा रहे हैं…",
+  },
+  "Generating quiz…": {
+    es: "Generando cuestionario…",
+    fr: "Génération du quiz…",
+    it: "Generazione quiz…",
+    ar: "جارٍ إنشاء الاختبار…",
+    hi: "क्विज़ तैयार किया जा रहा है…",
+  },
+  "Explaining simply…": {
+    es: "Explicando de forma sencilla…",
+    fr: "Explication simple…",
+    it: "Spiegazione semplice…",
+    ar: "جارٍ الشرح ببساطة…",
+    hi: "सरल शब्दों में समझाया जा रहा है…",
+  },
+  "Generating flashcards…": {
+    es: "Generando tarjetas…",
+    fr: "Génération des cartes…",
+    it: "Generazione flashcard…",
+    ar: "جارٍ إنشاء البطاقات…",
+    hi: "फ़्लैशकार्ड तैयार किए जा रहे हैं…",
+  },
+  "New Chat": {
+    es: "Nueva conversación",
+    fr: "Nouvelle discussion",
+    it: "Nuova chat",
+    ar: "محادثة جديدة",
+    hi: "नई चैट",
+  },
+  "New Session": {
+    es: "Nueva sesión",
+    fr: "Nouvelle session",
+    it: "Nuova sessione",
+    ar: "جلسة جديدة",
+    hi: "नया सत्र",
+  },
+};
+
+function matchCanonicalSessionLabel(title: string): string | null {
+  const normalized = String(title || "")
+    .trim()
+    .replace(/\.\.\.$/, "…");
+  if (CANONICAL_LIBRARY_SESSION_LABELS[normalized]) return normalized;
+  return null;
+}
+
+/**
+ * Localize chat session titles on read without mutating persisted DB records.
+ * Canonical Studio labels resolve locally; stored English user/AI titles translate via batch cache.
+ */
+export async function localizeLibrarySessionTitles<
+  T extends { id?: string; title?: string | null },
+>(sessions: T[], locale: string): Promise<T[]> {
+  const target = normalizeLocale(locale);
+  if (!Array.isArray(sessions) || !sessions.length || target === "en") {
+    return sessions;
+  }
+
+  const out = sessions.map((s) => ({ ...s }));
+  const pending: Array<{ index: number; id?: string; text: string }> = [];
+
+  for (let i = 0; i < out.length; i++) {
+    const rawTitle = String(out[i]?.title || "").trim();
+    if (!rawTitle) continue;
+
+    const canonical = matchCanonicalSessionLabel(rawTitle);
+    if (canonical) {
+      const mapped = CANONICAL_LIBRARY_SESSION_LABELS[canonical]?.[target];
+      if (mapped) out[i].title = mapped;
+      continue;
+    }
+
+    if (looksLikeEnglishMarkdown(rawTitle) || looksLikeEnglishShortText(rawTitle)) {
+      pending.push({ index: i, id: out[i]?.id, text: rawTitle });
+    }
+  }
+
+  if (pending.length) {
+    const translated = await translateBatch(
+      pending.map((item) => ({
+        text: item.text,
+        targetLocale: target,
+        sourceLocale: "en",
+        contentType: "chat_session",
+        contentId: item.id,
+        field: "title",
+      })),
+    );
+    pending.forEach((item, ti) => {
+      const res = translated[ti];
+      if (res?.translated && res.text?.trim()) {
+        out[item.index].title = res.text;
+      }
+    });
+  }
+
+  return out;
+}
+
+/**
  * Translate Library Chat prose only. Never rewrites `sources` citation arrays.
  */
 export async function applyLibraryChatLocaleFallback<
   T extends Record<string, any>,
 >(payload: T, language: string): Promise<T> {
   const lang = resolveAiLanguage({ language });
-  if (!lang || aiLanguageToAppLocale(lang) === "en") return payload;
+  const locale = aiLanguageToAppLocale(lang);
+  if (!lang || !locale || locale === "en") return payload;
 
   const next: Record<string, any> = { ...payload };
   const sourcesSnapshot = Array.isArray(next.sources) ? [...next.sources] : next.sources;
@@ -80,14 +242,32 @@ export async function applyLibraryChatLocaleFallback<
     if (result.translated) next.response = result.text;
   }
 
-  if (Array.isArray(next.suggested_followups)) {
-    next.suggested_followups = await Promise.all(
-      next.suggested_followups.map(async (q: unknown) => {
-        if (typeof q !== "string" || !q.trim()) return q;
-        const result = await maybeTranslateLibraryChatMarkdown(q, lang);
-        return result.translated ? result.text : q;
-      }),
-    );
+  if (Array.isArray(next.suggested_followups) && next.suggested_followups.length) {
+    const followups = [...next.suggested_followups];
+    const pending: Array<{ index: number; text: string }> = [];
+    followups.forEach((q: unknown, i: number) => {
+      if (typeof q !== "string" || !q.trim()) return;
+      if (looksLikeEnglishMarkdown(q) || looksLikeEnglishShortText(q)) {
+        pending.push({ index: i, text: q.slice(0, 500) });
+      }
+    });
+    if (pending.length) {
+      const translated = await translateBatch(
+        pending.map((item) => ({
+          text: item.text,
+          targetLocale: locale,
+          sourceLocale: "en",
+          contentType: "ai_followup",
+        })),
+      );
+      pending.forEach((item, ti) => {
+        const res = translated[ti];
+        if (res?.translated && res.text?.trim()) {
+          followups[item.index] = res.text;
+        }
+      });
+    }
+    next.suggested_followups = followups;
   }
 
   if (sourcesSnapshot !== undefined) next.sources = sourcesSnapshot;

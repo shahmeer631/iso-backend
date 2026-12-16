@@ -69,6 +69,7 @@ import {
   applyLibraryChatLocaleFallback,
   buildLibraryChatLocaleInstruction,
   buildLibraryChatLocaleOutputInstructions,
+  localizeLibrarySessionTitles,
   resolveLibraryChatAiLanguage,
 } from "./libraryChatLocale";
 import {
@@ -2222,12 +2223,23 @@ const chat = async (userId: string, payload: any = {}) => {
     const studioLimit =
       Number(finalContext._studio_question_count) || LIBRARY_STUDIO_QUESTION_COUNT;
     if (taskDone === "starter_questions") {
-      const qs = parseGeneratedStarterQuestions(
+      let qs = parseGeneratedStarterQuestions(
         aiResponse.response,
         LIBRARY_STARTER_QUESTION_COUNT,
       );
+      if (qs.length < 3 && Array.isArray(aiResponse.suggested_followups)) {
+        const fromFollowups = filterExplorationStarterQuestions(
+          aiResponse.suggested_followups.map((q: unknown) => String(q || "")),
+          LIBRARY_STARTER_QUESTION_COUNT,
+        );
+        if (fromFollowups.length > qs.length) {
+          qs = fromFollowups;
+        }
+      }
       if (qs.length >= 3) {
         aiResponse.response = qs.map((q, i) => `${i + 1}. ${q}`).join("\n");
+        aiResponse.suggested_followups = qs;
+      } else if (qs.length > 0) {
         aiResponse.suggested_followups = qs;
       }
       console.log(
@@ -2666,9 +2678,13 @@ const getChatSessions = async (
   });
 };
 
-// 🔥 GET ISO BASED SESSIONS
-const getSessionsByISO = async (userId: string, isoStandardId: string) => {
-  return prisma.chatSession.findMany({
+// 🔥 GET ISO BASED SESSIONS (localize titles on read without mutating DB rows)
+const getSessionsByISO = async (
+  userId: string,
+  isoStandardId: string,
+  locale = "en",
+) => {
+  const sessions = await prisma.chatSession.findMany({
     where: {
       userId,
       isoStandardId,
@@ -2681,6 +2697,8 @@ const getSessionsByISO = async (userId: string, isoStandardId: string) => {
       updatedAt: true,
     },
   });
+
+  return localizeLibrarySessionTitles(sessions, locale);
 };
 
 // 🔥 GET CHAT HISTORY

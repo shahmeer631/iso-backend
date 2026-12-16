@@ -445,6 +445,12 @@ export async function localizeCourseDetailTree<T extends Record<string, any>>(
   if (!course || target === DEFAULT_LOCALE) return course;
 
   let out = await localizeCourseRecord(course, target);
+  if (out.isoStandard && typeof out.isoStandard === "object") {
+    out = {
+      ...out,
+      isoStandard: await localizeISOStandardRecord(out.isoStandard, target),
+    };
+  }
   if (Array.isArray(out.lessons)) {
     out = {
       ...out,

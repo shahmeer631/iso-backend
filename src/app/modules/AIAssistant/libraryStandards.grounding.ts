@@ -1761,7 +1761,7 @@ export function filterExplorationStarterQuestions(
       .replace(/^q\d+\.\s*/i, "")
       .replace(/^"|"$/g, "")
       .trim();
-    if (!q || q.length < 18) continue;
+    if (!q || q.length < 14) continue;
     if (/^#{1,3}\s/.test(q)) continue;
     if (/^model answer/i.test(q)) continue;
     if (isPersonalCoachingQuestion(q)) continue;
@@ -1769,9 +1769,12 @@ export function filterExplorationStarterQuestions(
     // Soft trim oversized model output toward a 2-line chip.
     if (q.length > 140) {
       const cut = q.slice(0, 137).replace(/\s+\S*$/, "").trim();
-      q = /[?]$/.test(cut) ? cut : `${cut}?`;
+      const qMark = /[\u0600-\u06FF]/.test(cut) ? "؟" : "?";
+      q = /[?؟]$/.test(cut) ? cut : `${cut}${qMark}`;
     }
+    const hasQuestionEnding = /[?؟]\s*$/.test(q);
     const looksExploration =
+      hasQuestionEnding ||
       /^(what|how|why|which|when|where|who)\b/i.test(q) ||
       /\b(principle|concept|benefit|purpose|requirement|documented information|role|performance|improvement|system)\b/i.test(
         q,
@@ -1779,10 +1782,10 @@ export function filterExplorationStarterQuestions(
     if (!looksExploration) continue;
     const key = q
       .toLowerCase()
-      .replace(/[^a-z0-9]+/g, " ")
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim()
       .slice(0, 80);
-    if (seen.has(key)) continue;
+    if (!key || seen.has(key)) continue;
     seen.add(key);
     out.push(q);
     if (out.length >= limit) break;
@@ -1836,12 +1839,12 @@ export function parseGeneratedStarterQuestions(
       line.match(/^\*\*q\s*\d+\.\*\*\s*(.+)$/i) ||
       line.match(/^q\s*\d+[\.:)\-]\s*(.+)$/i) ||
       line.match(/^\d+[\.:)\-]\s*(.+)$/) ||
-      line.match(/^[\-\*]\s+(.+\?)\s*$/);
+      line.match(/^[\-\*]\s+(.+[?؟])\s*$/);
     if (m?.[1]) {
       candidates.push(m[1].trim());
       continue;
     }
-    if (/\?\s*$/.test(line) && line.length > 18) {
+    if (/[?؟]\s*$/.test(line) && line.length > 14) {
       candidates.push(line);
     }
   }

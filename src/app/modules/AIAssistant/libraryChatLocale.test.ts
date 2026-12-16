@@ -4,7 +4,9 @@ import {
   applyLibraryChatLocaleFallback,
   buildLibraryChatLocaleInstruction,
   buildLibraryChatLocaleOutputInstructions,
+  localizeLibrarySessionTitles,
   looksLikeEnglishMarkdown,
+  looksLikeEnglishShortText,
   maybeTranslateLibraryChatMarkdown,
   resolveLibraryChatAiLanguage,
 } from "./libraryChatLocale";
@@ -103,5 +105,53 @@ describe("Library Chat mixed-language quotation guidance", () => {
       buildLibraryChatLocaleInstruction("Spanish"),
       /original source quotations/i,
     );
+  });
+});
+
+describe("Library Chat short question & history session localization", () => {
+  it("detects short English questions and titles while skipping localized ones", () => {
+    assert.equal(looksLikeEnglishShortText("What documentation is required?"), true);
+    assert.equal(
+      looksLikeEnglishShortText("What are the common non-conformances in this area?"),
+      true,
+    );
+    assert.equal(looksLikeEnglishShortText("During an audit of a..."), true);
+
+    assert.equal(
+      looksLikeEnglishShortText("¿Qué documentación es necesaria para esta norma?"),
+      false,
+    );
+    assert.equal(
+      looksLikeEnglishShortText("Quelles sont les exigences documentaires principales ?"),
+      false,
+    );
+    assert.equal(
+      looksLikeEnglishShortText("ما هي المتطلبات الأساسية لهذه المواصفة؟"),
+      false,
+    );
+    assert.equal(
+      looksLikeEnglishShortText("इस मानक के मुख्य दस्तावेज़ीकरण आवश्यकताएँ क्या हैं?"),
+      false,
+    );
+  });
+
+  it("localizes canonical Library Studio session titles across all non-English locales without mutating originals", async () => {
+    const input = [
+      { id: "s1", title: "Creating summary…" },
+      { id: "s2", title: "Explaining simply…" },
+      { id: "s3", title: "Suggested questions" },
+    ];
+    for (const locale of ["fr", "es", "it", "ar", "hi"] as const) {
+      const out = await localizeLibrarySessionTitles(input, locale);
+      assert.equal(out.length, 3);
+      out.forEach((row, i) => {
+        assert.notEqual(row.title, input[i].title);
+        assert.ok(row.title && row.title.trim().length > 0);
+      });
+    }
+    // English & original array remain intact
+    const enOut = await localizeLibrarySessionTitles(input, "en");
+    assert.equal(enOut[0].title, "Creating summary…");
+    assert.equal(input[0].title, "Creating summary…");
   });
 });
